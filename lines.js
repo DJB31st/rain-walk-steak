@@ -2,7 +2,7 @@
    The object body is strict JSON because tools/voices.py reads it to record the voices.
    Ids starting "k" are Dave with a cold: the recorder bungs his nose up. */
 const LINES = {
-  "a1": ["dave", "Kraków! No queues. No lost bags. Nothing can possibly go wrong.", "Krackoff! No queues. No lost bags. Nothing can possibly go wrong."],
+  "a1": ["dave", "Kraków! No queues. No lost bags. And the forecast is glorious.", "Krackoff! No queues. No lost bags. And the forecast is glorious."],
   "a2": ["jack", "It's raining."],
   "a3": ["dave", "It can't be. It's not in the calendar."],
   "a4": ["sarah", "I think it's with us."],
@@ -27,6 +27,8 @@ const LINES = {
   "w3": ["dave", "This is the same short walk."],
   "w4": ["sarah", "I can't feel my feet."],
   "w5": ["dave", "That's how you know they're working."],
+  "w6": ["jack", "We've just been overtaken by a pigeon."],
+  "w7": ["dave", "It's a local."],
 
   "c1": ["sarah", "Christmas Eve in Kraków. The lights. The market. The smell of...", "Christmas Eve in Krackoff. The lights. The market. The smell of."],
   "c2": ["jack", "Wet coat."],
@@ -48,6 +50,12 @@ const LINES = {
   "x3": ["sarah", "And then they cancelled. They're closed on Christmas Day."],
   "x4": ["jack", "So what's plan B?"],
   "x5": ["sarah", "Also steak."],
+  "q1": ["sarah", "And the hotel has its own pool. Lovely."],
+  "q2": ["jack", "It's a bath. With strangers."],
+  "q3": ["dave", "Excuse me. Sorry. Just doing a length."],
+  "q4": ["dave", "Done."],
+  "q5": ["jack", "Budge up. It wants to get in."],
+
   "x6": ["dave", "Howdy, partner. One cow, please."],
   "x7": ["jack", "Please stop."],
   "x8": ["sarah", "This is really, really good."],
@@ -65,6 +73,7 @@ const LINES = {
   "z9": ["sarah", "It's beautiful. Get in, get in. Smile!"],
 
   "p1": ["dave", "Ahh. Outside. In a hot pool. In the mountains."],
+  "p0": ["jack", "I can move my arms."],
   "p2": ["sarah", "So we came in out of the rain..."],
   "p3": ["jack", "To sit in hotter rain."],
   "p4": ["sarah", "Best rain so far."],
@@ -93,6 +102,7 @@ const LINES = {
   "k8": ["dave", "We are walkig to the taxi.", "We are walkig to the taxi."],
   "v2": ["sarah", "Is it far?"],
   "k9": ["dave", "It's odly a short walk.", "It's oadly a short walk."],
+  "v3": ["jack", "The pigeon got a taxi."],
 
   "f1": ["sarah", "Salta House. And they're open."],
   "f2": ["jack", "A5 wagyu.", "/ˈeɪ fˈaɪv wˈaɡjuː."],

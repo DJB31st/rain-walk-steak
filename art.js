@@ -52,6 +52,7 @@ const HATS = {
   santa: () => { cut([-62, -48, -36, -96, 14, -112, 70, -84, 82, -40, 58, -62, 60, -46], '#d92f3d'); box(-68, -60, 136, 22, '#fff'); oval(82, -36, 15, 15, '#fff'); },
   cowboy: () => { cut([-42, -58, -48, -112, -16, -124, 0, -110, 16, -124, 48, -112, 42, -58], '#b5763e'); box(-44, -72, 88, 12, '#5f3a1c', 0); cut([-108, -74, -60, -56, 60, -56, 108, -74, 92, -44, 0, -36, -92, -44], '#c98a4e'); },
   snow: () => cut([-56, -52, -40, -92, 0, -106, 42, -92, 58, -52], '#fff'),
+  cap: o => { cut([-67, -26, -62, -66, -34, -92, 34, -92, 62, -66, 67, -26, 44, -44, -44, -44], o.cap || '#e0333f', 0); line([-40, -80, 30, -86], 4, 'rgba(255,255,255,.35)'); },
   towel: () => { cut([-60, -44, -50, -96, -10, -116, 40, -104, 62, -44], '#fff'); line([-40, -90, 30, -60], 5, '#cfdbe6'); }
 };
 const puffer = (hi, zip) => () => { for (let i = 0; i < 4; i++) line([-57 + i * 3.6, -52 - i * 23, 0, -47 - i * 23, 57 - i * 3.6, -52 - i * 23], 3, hi); line([0, -140, 0, -34], 4, zip); };
@@ -60,14 +61,15 @@ const WHO = {
   sarah: { hair: 'long', coat: '#23242e', legs: '#17181f', cheeks: true, brow: '#5b4128', lash: true, x: 505, s: .94, id: 2, front: () => { cut([-60, -34, 60, -34, 70, -8, -70, -8], '#23242e', 3); cut([-26, -142, 26, -142, 30, -8, -30, -8], '#101119', 0); cut([-34, -144, -16, -144, -20, -8, -44, -8], '#fbf6ea', 0); cut([34, -144, 16, -144, 20, -8, 44, -8], '#fbf6ea', 0); for (let i = 0; i < 6; i++) { oval(-30 + (i % 2) * 4, -128 + i * 22, 8, 9, '#efe6d2', 0, 7); oval(30 - (i % 2) * 4, -128 + i * 22, 8, 9, '#efe6d2', 0, 7); } oval(0, -116, 4, 5, '#ffd04a', 0, 7); } },
   jack: { hair: 'fringe', hat: 'beanie', coat: '#26304d', legs: '#2a2d38', cheeks: true, brow: '#6b4226', x: 778, s: 1.08, id: 3, front: () => { puffer('#4a5a88', '#161b2c')(); line([24, -112, 24, -84], 5, '#e0333f'); } }
 };
-/* o: x y s look(-1..1) mood(-1..1) mouth(0..1) armL armR tilt hop walk hat hair skin coat legs front lids tongue nose trip */
+/* o: x y s look(-1..1) mood(-1..1) mouth(0..1) armL armR tilt hop walk hat hair skin coat legs front lids tongue nose trip.
+   Walking swings the arms and lifts the feet; talking waves the right hand about. */
 function person(o) {
-  const skin = o.skin || '#f3bf9b', coat = o.coat, wad = o.walk ? Math.sign(osc(3, o.id)) * 6 : 0, bob = o.walk ? Math.abs(osc(3, o.id)) * 12 : osc(.5, o.id) * 1.5;
+  const skin = o.skin || '#f3bf9b', coat = o.coat, step = o.walk ? osc(3, o.id) : 0, wad = Math.sign(step) * 6, talk = o.mouth || 0, bob = o.walk ? Math.abs(osc(3, o.id)) * 12 : osc(.5, o.id) * 1.5;
   at(o.x, (o.y ?? GROUND + 40) - bob - (o.hop || 0), (o.tilt || 0) + wad, o.s || 1, () => {
     if (!o.headOnly) {
-      box(-36, -36, 32, 32, o.legs); box(4, -36, 32, 32, o.legs); cut([-46, 4, -42, -12, -2, -12, -2, 4], '#17121f'); cut([46, 4, 42, -12, 2, -12, 2, 4], '#17121f');
+      for (const s of [-1, 1]) at(0, -Math.max(0, s * step) * 13, 0, 1, () => { box(s < 0 ? -36 : 4, -36, 32, 32, o.legs); cut([s * 46, 4, s * 42, -12, s * 2, -12, s * 2, 4], '#17121f'); });
       const arm = (s, a) => at(s * 42, -128, -s * a, 1, () => { cut([-13, -6, 13, -6, 15, 58, -15, 58], shade(coat)); oval(0, 66, 14, 14, skin); if (s > 0 && o.hold) o.hold(); });
-      arm(-1, o.armL ?? 14); arm(1, o.armR ?? 14); cut([-60, -32, 60, -32, 44, -142, -44, -142], coat); if (o.front) o.front();
+      arm(-1, (o.armL ?? 14) + step * 20); arm(1, (o.armR ?? 14) - step * 20 + talk * 24); cut([-60, -32, 60, -32, 44, -142, -44, -142], coat); if (o.front) o.front();
     }
     at((o.look || 0) * 4, -196 - (o.mouth || 0) * 7, (o.look || 0) * 3, 1, () => head(o, skin));
   });
@@ -91,18 +93,20 @@ function head(o, skin) {
   else { const q = (o.mood || 0) * 9; if (q > 5) cut([-22, y - 5, 0, y - 1, 22, y - 5, 13, y + 9, 0, y + 13, -13, y + 9], '#fff', 0); line([-22, y - q * .6, 0, y + q * .7, 22, y - q * .6], 5, '#8a3038'); }
   if (o.tongue) cut([-8, y + 2, 10, y + 2, 34, y + 20, 30, y + 34, 10, y + 26], '#e0616b');
   if (o.hair && HAIR[o.hair]) HAIR[o.hair]();
-  if (o.hat && HATS[o.hat]) HATS[o.hat]();
+  if (o.hat && HATS[o.hat]) HATS[o.hat](o);
 }
 
-/* The rain cloud: never speaks, never leaves. o: x y s mood look wide hat gold drip */
+/* The rain cloud: never speaks, never leaves. o: x y s mood look wide hat gold drip plaster hold */
 function cloud(o) {
   const a = o.gold ? '#ffd98a' : '#8c9bb5', b = o.gold ? '#fff0c4' : '#a9b7cd', dy = osc(.35, 1) * 8;
   at(o.x, o.y + dy, osc(.25) * 3 + (o.tilt || 0), o.s || 1, () => {
     if (o.drip !== 0) for (let i = 0; i < 9; i++) { const q = (T * 230 + hash(i) * 150) % 150; line([-64 + i * 16, 34 + q, -67 + i * 16, 50 + q], 4, o.gold ? '#ffb02e' : '#6cb6ea'); }
     oval(-52, 8, 44, 34, a); oval(52, 8, 46, 34, a); oval(-22, -22, 44, 42, b); oval(28, -16, 40, 38, b); oval(0, 14, 72, 32, b, 0);
-    for (const s of [-1, 1]) { oval(s * 19 + (o.look || 0) * 6, -4, 11, o.lids ? 2 : 13 * (o.wide || 1), '#fff', 0, 11); if (!o.lids) oval(s * 19 + (o.look || 0) * 11, -2, 5, 6, '#17101f', 0, 8); }
+    const shut = o.lids || hash(Math.floor(T * 1.8) + 40) > .92;
+    for (const s of [-1, 1]) { oval(s * 19 + (o.look || 0) * 6, -4, 11, shut ? 2 : 13 * (o.wide || 1), '#fff', 0, 11); if (!shut) oval(s * 19 + (o.look || 0) * 11, -2, 5, 6, '#17101f', 0, 8); }
     oval(-40, 14, 9, 6, '#f2a5b5', 0, 8); oval(40, 14, 9, 6, '#f2a5b5', 0, 8); const m = (o.mood ?? .8) * 8; line([-13, 18 - m * .4, 0, 18 + m * .6, 13, 18 - m * .4], 4, '#2b3444');
     if (o.hat) at(0, 26, 0, .72, HATS[o.hat]);
+    if (o.plaster) at(34, -36, -24, 1, () => { box(-24, -8, 48, 16, '#f0c9a0', 2); box(-8, -8, 16, 16, '#fbe6cc', 0); });
     if (o.hold) o.hold();
   });
 }
@@ -112,11 +116,33 @@ function steak(x, y, s, o = {}) { at(x, y, o.tilt || 0, s, () => { cut([-58, 6, 
 function cow(x, y, s, o = {}) { at(x, y, o.tilt || 0, s, () => { if (o.halo) { c.beginPath(); c.ellipse(78, -148, 34, 10, 0, 0, TAU); c.lineWidth = 8; c.strokeStyle = '#ffd04a'; c.stroke(); cut([-20, -80, -70, -160 + osc(2) * 16, -110, -130 + osc(2) * 16, -60, -70], '#fff'); } for (const q of [-58, -30, 26, 50]) box(q, -34, 16, 36, '#2a2230'); cut([-80, -30, -84, -88, -50, -104, 50, -100, 70, -70, 64, -28], '#2a2230'); oval(-30, -72, 20, 15, '#fff', 0); oval(24, -58, 16, 13, '#fff', 0); cut([44, -86, 52, -130, 106, -130, 112, -92, 84, -74], '#2a2230'); oval(88, -86, 28, 18, '#f0a9ae'); oval(80, -87, 4, 5, '#8a3a48', 0, 7); oval(97, -87, 4, 5, '#8a3a48', 0, 7); oval(68, -114, 9, 10, '#fff', 0, 9); oval(93, -114, 9, 10, '#fff', 0, 9); oval(70, -112, 4, 5, '#17101f', 0, 7); oval(95, -112, 4, 5, '#17101f', 0, 7); cut([50, -128, 40, -150, 60, -134], '#f7efe0'); cut([102, -132, 116, -152, 112, -126], '#f7efe0'); }); }
 const candle = (x, y, s = 1) => at(x, y, 0, s, () => { box(-9, -60, 18, 60, '#fff7e2'); flame(0, -58, .36); });
 const plate = (x, y, w = 62) => { oval(x, y, w, 13, '#fff', 4, 20); oval(x, y - 2, w * .7, 8, '#e6e9ef', 0, 18); };
+function pigeon(x, y, s = 1, o = {}) { // struts as if it owns the place, which it does
+  const k = o.still ? 0 : Math.floor(T * 6) % 2;
+  at(x, y, 0, s, () => {
+    line([-6, -6, -12 + k * 10, 14, -2 + k * 10, 14], 4, '#e8734a'); line([10, -6, 16 - k * 10, 14, 26 - k * 10, 14], 4, '#e8734a');
+    cut([-62, -18, -34, -42, 10, -50, 34, -32, 28, -8, -6, 2, -36, -10], '#93a0b8'); cut([-36, -30, 2, -40, 14, -20, -18, -10], '#6c7890', 0);
+    at(k * 9 + (o.turn || 0), 0, 0, 1, () => { cut([10, -38, 14, -72, 28, -88, 46, -82, 48, -62, 34, -30], '#7f8ca6'); line([18, -52, 38, -48], 7, '#58b89a'); cut([46, -80, 66, -72, 46, -66], '#f2b632', 0); oval(36, -74, 7, 7, '#fff', 0, 8); oval(37 + (o.look || 0) * 2, -74, 3, 3.5, '#17101f', 0, 6); });
+  });
+}
+function taxi(x, y) { // empty. Well, nearly
+  at(x, y + osc(3) * 2, 0, 1, () => {
+    cut([-196, -22, -200, -92, -152, -104, -112, -176, 64, -176, 118, -104, 186, -94, 200, -22], '#f2c230', 7);
+    cut([-140, -106, -100, -164, -12, -164, -12, -106], '#ffe9a8', 0); cut([4, -106, 4, -164, 56, -164, 98, -106], '#39486a', 0);
+    clipTo(-140, -164, 128, 58, () => pigeon(-92, -98, .66, { still: 1, look: 1 }));
+    for (let i = 0; i < 9; i++) box(-180 + i * 42, -84, 21, 13, i % 2 ? '#fff' : '#17121f', 0);
+    box(-36, -204, 72, 30, '#17121f', 3); txt('TAXI', 0, -188, 24, '#ffe14a'); oval(192, -70, 9, 9, '#fff3c0', 0, 8); glow(240, -66, 90, '255,243,192', .5);
+    for (const w of [-118, 122]) { oval(w, -20, 36, 36, '#17121f', 4, 16); at(w, -20, T * 500, 1, () => { oval(0, 0, 17, 17, '#c3cad4', 0, 10); box(-3, -16, 6, 32, '#8d97a5', 0); }); }
+  });
+}
 const suitcase = (x, y, col, s = 1) => at(x, y, 0, s, () => { line([-14, -96, -14, -122, 14, -122, 14, -96], 6, '#33323d'); box(-42, -100, 84, 92, col, 5); for (let i = -1; i <= 1; i++) box(i * 22 - 3, -94, 6, 80, 'rgba(0,0,0,.16)', 0); oval(-28, -4, 7, 7, '#17121f', 0, 8); oval(28, -4, 7, 7, '#17121f', 0, 8); });
 
 /* ---------- Scenes. G holds everything the story is allowed to move ---------- */
-const G = { scene: 'square', p: {}, a: {}, mouth: {} };
-const act = (k, base) => { const a = G.a[k]; if (!a || a.hide) return; const m = G.mouth.all !== undefined ? G.mouth.all : G.mouth[k] || 0; return { ...base, ...a, mouth: m }; };
+const G = { scene: 'square', p: {}, a: {}, mouth: {}, talk: null };
+const whereIs = k => G.a[k]?.x ?? WHO[k]?.x;
+function act(k, base) { // whoever is not talking looks at whoever is, unless the story has pointed their eyes somewhere
+  const a = G.a[k]; if (!a || a.hide) return; const o = { ...base, ...a, mouth: G.mouth.all !== undefined ? G.mouth.all : G.mouth[k] || 0 }, x = whereIs(G.talk);
+  if (o.look === undefined && x !== undefined && G.talk !== k) o.look = Math.sign(x - o.x) * .7; return o;
+}
 const fam = (extra = {}) => { for (const k of ['jack', 'sarah', 'dave']) { const a = act(k, { ...WHO[k], ...extra }); if (a) person(a); } };
 const theCloud = (base = {}) => { const a = act('cloud', { x: 800, y: 170, ...base }); if (a) cloud(a); };
 const wall = (col, floor, fy = 540) => { box(L, -20, R - L, fy + 40, col, 0); box(L, fy, R - L, 200, floor, 0); };
@@ -145,7 +171,7 @@ const SCENES = {
     box(620, 90, 560, 84, '#1f3f74', 6); txt('KRAKÓW AIRPORT', 900, 134, 58, '#fff7e2'); at(760, 230, -2, 1, () => { box(-110, -34, 220, 62, '#ffd04a', 4); txt('NO QUEUES', 0, -2, 40); });
     for (let i = 0; i < 5; i++) { const x = 40 + i * 110; line([x, 560, x, 470], 8, '#5a6a74'); oval(x, 468, 9, 7, '#5a6a74', 0); if (i) line([x - 110, 478, x - 55, 492, x, 478], 7, '#d92f3d'); }
     box(860, 470, 900, 96, '#3a4550', 6); box(860, 456, 900, 22, '#59656f', 3); for (let i = 0; i < 9; i++) { const x = 870 + (i * 110 + T * 46) % 900; line([x, 458, x + 8, 476], 3, '#76838e'); }
-    if (p.belt !== undefined) { suitcase(p.belt - 210, 462, '#c8743b', .9); suitcase(p.belt + 170, 462, '#4fa58f', .8); const a = act('cloud', { x: p.belt, y: 392, s: .85 }); if (a) cloud(a); } else theCloud();
+    if (p.belt !== undefined) { suitcase(p.belt - 210, 462, '#c8743b', .9); suitcase(p.belt + 170, 462, '#4fa58f', .8); const a = act('cloud', { x: p.belt, y: 392, s: .85, hold: () => suitcase(84, 86, '#ffd04a', .4) }); if (a) cloud(a); } else theCloud();
     if (p.bags) { suitcase(415, 668, '#d9707f'); suitcase(870, 672, '#3d6fb5'); } fam(); if (p.wet) { rain(p.wet * 90); splashes(610, 710); }
   },
 
@@ -162,7 +188,7 @@ const SCENES = {
     const p = G.p; wall('#3b3a4c', '#8f97a8', 560); for (let k = 0; k < 3; k++) { const q = [L, -20]; for (let i = 0; i < 24; i++) q.push(L + i * 92, 60 + k * -18 + hash(i + k * 50) * (150 - k * 30)); q.push(R, -20); cut(q, ['#6c7286', '#858ca0', '#a5acbe'][k]); }
     for (let i = 0; i < 26; i++) { const x = L + hash(i + 20) * 2080, y = 180 + hash(i + 60) * 340; cut([x, y, x + 30, y - 14, x + 52, y + 8, x + 24, y + 22], ['#5a5f74', '#777e93'][i % 2], 2); }
     glow(640, 160, 560, '255,226,150', .42); line([640, -20, 640, 90], 6, '#c9cfdd'); at(640, 110, osc(.2) * 3, 1, () => { cut([-150, 0, 150, 0, 90, 34, -90, 34], '#eef1f8'); for (let i = 0; i < 7; i++) { cut([-138 + i * 46, 30, -128 + i * 46, 66 + (i % 2) * 16, -118 + i * 46, 30], '#fff'); box(-134 + i * 46, -24, 9, 24, '#fff', 1); cut([-137 + i * 46, -24, -129.5 + i * 46, -46 - osc(3, i) * 4, -122 + i * 46, -24], '#ffd04a', 0); } });
-    box(L, 556, R - L, 14, '#c4cbda'); at(1000, 560, 0, 1, () => { box(-70, -40, 140, 60, '#c9d0de', 5); txt('SALT', 0, -8, 30, '#6c7286'); }); at(1000, 520, 0, .8, () => person({ x: 0, y: 0, skin: '#dfe4ee', coat: '#cfd6e4', legs: '#c1c9d9', brow: '#a9b2c5', mood: -.2, look: -.5, lids: 0, id: 8, front: () => {} })); cut([336, 640, 340, 330, 300, 250, L, 200, L, 740, 330, 740], '#a5acbe', 6);
+    box(L, 556, R - L, 14, '#c4cbda'); at(1000, 560, 0, 1, () => { box(-70, -40, 140, 60, '#c9d0de', 5); txt('SALT', 0, -8, 30, '#6c7286'); }); at(1000, 520, 0, .8, () => person({ x: 0, y: 0, skin: '#dfe4ee', coat: '#cfd6e4', legs: '#c1c9d9', brow: '#a9b2c5', mood: p.lick ? -1 : -.2, look: p.lick ? -1 : -.5, wide: p.lick ? 1.35 : 1, lids: 0, id: 8, front: () => {} })); cut([336, 640, 340, 330, 300, 250, L, 200, L, 740, 330, 740], '#a5acbe', 6);
     theCloud({ hat: 'helmet', x: 850, y: 270, s: .8 }); fam({ hat: 'helmet' });
   },
 
@@ -189,20 +215,27 @@ const SCENES = {
     pass(11, 260, .62, (x, i) => { const h = 250 + hash(i + 5) * 90, col = ['#c98b5f', '#d9bf88', '#b5695a', '#8fa58a', '#c7a0a0'][i % 5]; box(x, 590 - h, 244, h, col, 5); cut([x - 8, 594 - h, x + 40, 540 - h, x + 204, 540 - h, x + 252, 594 - h], '#5a4048'); for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) box(x + 24 + q * 72, 620 - h + r * 92, 44, 60, hash(i * 9 + r * 3 + q) > (night ? .3 : .6) ? '#ffd88a' : '#dbe6ee', 2); box(x + 90, 520, 56, 74, '#4a3040', 2); if (i % 4 === 1) txt('PIEROGI', x + 122, 500, 34, '#fff7e2'); if (i % 4 === 3) txt('MUSEUM', x + 122, 500, 34, '#fff7e2'); });
     wetGround(590, night ? '#3f4668' : '#7a8597', night ? 'rgba(255,216,138,.25)' : 'rgba(220,236,248,.35)');
     pass(5, 560, 1, (x, i) => { line([x, 612, x, 330], 11, '#2b2f3f'); cut([x - 22, 334, x + 22, 334, x + 30, 280, x - 30, 280], '#ffe6a3'); glow(x, 310, 110, '255,226,150', .35); at(x + 6, 420, 0, 1, () => { cut([-84, -22, 70, -22, 96, 0, 70, 22, -84, 22], '#1f5f8b', 4); txt(['A BIT FURTHER', 'NEARLY THERE', 'NOT THIS ONE', 'KEEP GOING', '12 MINUTES'][(i + (p.sign || 0)) % 5], -2, 0, 23, '#fff'); }); });
-    theCloud({ x: 800, y: 170 }); fam({ walk: true, look: .7 }); rain(150, 'rgba(214,232,246,.75)', 12);
+    theCloud({ x: 800, y: 170 }); fam({ walk: true, look: .7 }); if (p.pigeon !== undefined) pigeon(p.pigeon, 698, 1.05); if (p.taxi !== undefined) taxi(p.taxi, 744);
+    if (p.splash > .02) for (let i = 0; i < 22; i++) { const k = 1 - p.splash, a = -2.6 + hash(i) * 1.5, r = 120 + hash(i + 9) * 330; oval(p.taxi - 150 + Math.cos(a) * r * k, 690 + Math.sin(a) * r * k + k * k * 260, 16 - k * 9, 13 - k * 7, '#d7ebf7', 0, 8); }
+    rain(150, 'rgba(214,232,246,.75)', 12);
   },
 
   shadow() { // everybody is a shadow puppet
     const p = G.p; box(L, -20, R - L, 780, '#e59a3c', 0); glow(640, 330, 720, '255,236,170', .9); for (const x of [120, 1160]) glow(x, 260, 220, '255,250,220', .7);
     SIL = '#1b1020'; box(L, 590, R - L, 200, '#000', 0); for (let i = 0; i < 7; i++) { const x = L + 120 + i * 300; line([x, -20, x, 60 + (i % 2) * 30], 4, '#000'); cut([x - 44, 100 + (i % 2) * 30, x - 20, 58 + (i % 2) * 30, x + 20, 58 + (i % 2) * 30, x + 44, 100 + (i % 2) * 30], '#000', 0); }
-    at(980, 610, 0, 1, () => { line([0, 0, 0, -330], 12); line([-40, 0, 0, -40, 40, 0], 10); line([-44, -290, 0, -320, 44, -290], 9); if (!p.noCoat) cut([-14, -300, 54, -300, 84, -120, 60, -110, 52, -200, 50, -60, -30, -60, -26, -200, -44, -120, -66, -128], '#000', 0); });
-    for (const k of ['sarah', 'jack', 'dave']) { const a = act(k, { ...WHO[k], ...{ x: { sarah: 440, dave: 640, jack: 800 }[k] } }); if (a) person({ ...a, y: 620 - a.mouth * 16, tilt: (a.tilt || 0) + a.mouth * 5 }); }
-    box(380, 516, 520, 18, '#000', 0); box(420, 530, 16, 90, '#000', 0); box(850, 530, 16, 90, '#000', 0); cut([520, 516, 526, 470, 512, 440, 552, 440, 538, 470, 544, 516], '#000', 0); if (p.steak) { steak(660, 500, .8); } const a = act('cloud', { x: 215, y: 330, s: .9 }); if (a) cloud(a); SIL = null; candle(740, 516, .8); if (p.steak) for (let i = 0; i < 3; i++) line([630 + i * 26, 470, 636 + i * 26 + osc(.8, i) * 6, 450, 628 + i * 26, 430], 5, 'rgba(255,255,255,.6)');
+    at(872, 610, 0, 1, () => { line([0, 0, 0, -330], 12); line([-40, 0, 0, -40, 40, 0], 10); line([-44, -290, 0, -320, 44, -290], 9); if (!p.noCoat && !p.served) cut([-14, -300, 54, -300, 84, -120, 60, -110, 52, -200, 50, -60, -30, -60, -26, -200, -44, -120, -66, -128], '#000', 0); });
+    for (const k of ['sarah', 'jack', 'dave']) { const a = act(k, { ...WHO[k], ...{ x: { sarah: 462, dave: 604, jack: 736 }[k] } }); if (a) person({ ...a, y: 620 - a.mouth * 16, tilt: (a.tilt || 0) + a.mouth * 5 }); }
+    box(390, 516, 440, 18, '#000', 0); box(420, 530, 16, 90, '#000', 0); box(784, 530, 16, 90, '#000', 0); cut([520, 516, 526, 470, 512, 440, 552, 440, 538, 470, 544, 516], '#000', 0); if (p.steak) { steak(660, 500, .8); } const a = act('cloud', { x: 215, y: 330, s: .9 }); if (a) cloud(a); SIL = null; candle(740, 516, .8); if (p.steak) for (let i = 0; i < 3; i++) line([630 + i * 26, 470, 636 + i * 26 + osc(.8, i) * 6, 450, 628 + i * 26, 430], 5, 'rgba(255,255,255,.6)');
+    if (p.served) at(628, 514 - (1 - p.served) * 60, (1 - p.served) * -8, 1, () => { // one coat, medium rare, in the candlelight
+      c.globalAlpha = Math.min(1, p.served * 2); oval(0, 0, 84, 11, '#e9dcc4', 3, 18); cut([-70, -2, -76, -20, -44, -30, -30, -52, 30, -52, 44, -30, 76, -20, 70, -2], '#3d4a66', 3); cut([-30, -52, -12, -40, 0, -50, 12, -40, 30, -52, 22, -62, -22, -62], '#55648a', 0);
+      for (let i = -2; i <= 2; i++) line([i * 22, -36, i * 24, -6], 3, '#55648a'); line([0, -62, 0, -76, 10, -84, 16, -76], 4, '#c3cad4'); oval(-34, -34, 9, 7, '#4fd08b', 0, 7); oval(-26, -40, 7, 6, '#3fae72', 0, 7);
+      for (let i = 0; i < 3; i++) line([-26 + i * 26, -70, -20 + i * 26 + osc(.8, i) * 6, -90, -28 + i * 26, -110], 5, 'rgba(255,255,255,.6)'); c.globalAlpha = 1; });
   },
 
   sioux() { // Christmas night, wild west of Kraków
     const p = G.p; wall('#8a5230', '#4a2a1c'); for (let i = 0; i < 12; i++) box(L, i * 46, R - L, 5, '#6e3e22', 0); bulbs(L, R, 40, 44, 30); at(250, 220, T * 6, 1, () => { for (let i = 0; i < 4; i++) at(0, 0, i * 45, 1, () => box(-84, -6, 168, 12, '#d9a066', 0)); c.beginPath(); c.arc(0, 0, 88, 0, TAU); c.lineWidth = 16; c.strokeStyle = '#d9a066'; c.stroke(); });
-    pane(900, 130, 300, 200, '#3a4a70', () => { const a = act('cloud', { x: 1050, y: 210, s: .75, hat: 'cowboy' }); if (a) cloud(a); }); at(640, 150, -2, 1, () => { box(-150, -44, 300, 84, '#e2b56b', 6); txt('STEAK', 0, -2, 76, '#5a2413'); });
+    pane(684, 120, 236, 200, '#3a4a70', () => { const a = act('cloud', { x: 802, y: 206, s: .72, hat: 'cowboy' }); if (a) cloud(a); }); at(505, 150, -2, 1, () => { box(-140, -44, 280, 84, '#e2b56b', 6); txt('STEAK', 0, -2, 76, '#5a2413'); });
+    at(1080, 230, 3, 1, () => { box(-84, -110, 168, 220, '#f1dfb6', 5); txt('WANTED', 0, -80, 38, '#5a2413'); cow(-14, 50, .62); txt('MEDIUM RARE', 0, 84, 24, '#5a2413'); });
     const cactus = x => at(x, 560, 0, 1, () => { box(-14, -150, 28, 150, '#3f8f5b'); line([-14, -70, -48, -70, -48, -112], 20, '#3f8f5b'); line([14, -90, 46, -90, 46, -130], 20, '#3f8f5b'); }); cactus(1130); cactus(110); fam({ hat: 'cowboy', y: 640 });
     box(330, 530, 620, 24, '#d9a066', 6); cut([350, 554, 930, 554, 910, 740, 370, 740], '#a8683c'); for (const x of [470, 640, 810]) { plate(x, 524); if (p.food) steak(x, 512, .8); } candle(556, 528, .8); candle(728, 528, .8);
     if (p.dream) dream(p.dream);
@@ -210,7 +243,7 @@ const SCENES = {
 
   car() { // the hire car, rain, and something in the mirror
     const p = G.p; box(L, -20, R - L, 780, '#7488a5', 0); hills('#64789a', 400, 120, Math.floor(T * .2) + 3, 200); const s = T * 420; for (let i = 0; i < 12; i++) { const x = R + 200 - ((i * 210 + s * .5) % 2520); fir(x, 520, .7 + hash(i) * .4, .15); }
-    box(L, 520, R - L, 220, '#4a5262', 0); for (let i = 0; i < 10; i++) box(R + 100 - ((i * 240 + s * 1.4) % 2400), 676, 120, 10, '#e9edf2', 0); theCloud({ x: 210, y: 250, tilt: 14 });
+    box(L, 520, R - L, 220, '#4a5262', 0); for (let i = 0; i < 10; i++) box(R + 100 - ((i * 240 + s * 1.4) % 2400), 676, 120, 10, '#e9edf2', 0); theCloud({ x: 455, y: 236, tilt: 14 });
     at(660, 650 + osc(3) * 3, osc(1.4) * .6, 1, () => {
       cut([-330, -50, -336, -150, -290, -176, -214, -300, 150, -300, 236, -184, 330, -160, 344, -50], '#e8ecf1', 8); cut([-262, -180, -204, -282, 140, -282, 212, -180], '#48617f', 0); clipTo(-262, -300, 480, 122, () => { for (const [k, x] of [['jack', -150], ['sarah', -10], ['dave', 124]]) { const a = act(k, WHO[k]); if (a) person({ ...a, x, y: -30, s: .84, look: a.look ?? .5 }); } });
       line([-88, -290, -80, -60], 12, '#e8ecf1'); line([56, -290, 62, -60], 12, '#e8ecf1'); line([-320, -112, 330, -108], 4, '#c3cad4'); box(-60, -140, 34, 9, '#aab3bf', 0); box(84, -140, 34, 9, '#aab3bf', 0); oval(326, -126, 15, 13, '#ffe28a', 0); box(-338, -136, 16, 28, '#d92f3d', 0);
@@ -233,6 +266,26 @@ const SCENES = {
     wave(588, water, 0); wave(636, 'rgba(255,255,255,.16)', 2); wave(684, 'rgba(255,255,255,.14)', 4); splashes(600, 710, 50); c.globalAlpha = .26; for (let i = 0; i < 12; i++) oval(L + 100 + i * 180 + osc(.15, i) * 30, 560 - (T * 34 + i * 47) % 260, 74, 26, '#fff', 0); c.globalAlpha = 1; rain(120);
   },
 
+  dip() { // the hotel's own pool: four metres long, twelve people deep
+    const p = G.p, k = p.squash || 0; wall('#cfe6e1', '#c9b79c', 600); for (let i = 0; i < 27; i++) box(L + i * 80, -20, 3, 620, 'rgba(255,255,255,.5)', 0); for (let i = 1; i < 8; i++) box(L, i * 80, R - L, 3, 'rgba(255,255,255,.5)', 0);
+    at(640, 120, -1, 1, () => { box(-190, -56, 380, 112, '#c99a3c', 6); box(-178, -44, 356, 88, '#1f4f5c', 0); txt('POOL', 0, -10, 62, '#fff7e2'); txt('length 4 m', 0, 28, 24, '#ffd88a', 400); });
+    for (const x of [200, 1090]) at(x, 600, 0, 1, () => { for (let i = -3; i <= 3; i++) cut([-8, -90, i * 44 - 14, -250 + Math.abs(i) * 26 + osc(.3, i) * 4, i * 50, -236 + Math.abs(i) * 30, 8, -90], i % 2 ? '#2c7a52' : '#3f9a68', 3); cut([-44, 0, -52, -96, 52, -96, 44, 0], '#b5695a'); });
+    const water = '#4fc4d4', wave = (y, col, ph) => { const q = [L, 740]; for (let i = 0; i <= 40; i++) q.push(L + i * 52, y + osc(.6, i * 1.3 + ph) * 5); q.push(R, 740); cut(q, col, 0); };
+    const skins = ['#f3bf9b', '#d9a07a', '#f7d3b8', '#b97a56', '#e8b08a'], caps = ['#e0333f', '#ffd04a', null, '#3d6fb5', '#fff', null, '#4fd08b', '#ff8a3d', '#a45bff'], hairs = ['short', 'long', 'fringe'];
+    const stranger = (x, y, s, i) => person({ x: x - k * (14 + i * 3), y: y + osc(.4, i) * 4, s, skin: skins[i % 5], coat: skins[i % 5], legs: '#17181f', brow: '#4a3a2e', id: 20 + i, hat: caps[i] ? 'cap' : null, cap: caps[i], hair: caps[i] ? null : hairs[i % 3], mood: -.3 + hash(i) * .5 - k * .5, look: k ? 1 : (hash(i + 3) - .5) * 1.6, lids: i === 4 && !k, wide: 1 + k * .25, tilt: -k * (5 + i % 3 * 3) });
+    box(356, 452, 568, 160, '#fff', 5); clipTo(372, -20, 536, 760, () => {
+      box(372, 466, 536, 200, water, 0); [430, 545, 660, 775, 868].forEach((x, i) => stranger(x, 590, .78, i)); wave(500, water, 0);
+      [418, 572, 708, 852].forEach((x, i) => stranger(x, 640, .88, i + 5)); line([616 - k * 34, 474, 630 - k * 34, 396, 622 - k * 34, 372], 9, '#ff8a3d'); wave(534, water, 2);
+      if (p.cloudIn) { const a = act('cloud', { x: 850, y: 470, s: .8, hat: 'towel', drip: 0 }); if (a) cloud(a); }
+      for (const w of ['sarah', 'jack', 'dave']) { const b = act(w, { ...WHO[w], hat: null, skin: '#f5ab8b' }); if (b) person({ ...b, y: 700 + osc(.4, b.id) * 4, coat: w === 'sarah' ? '#1d1f27' : '#f5ab8b', front: null }); }
+      wave(576, water, 4); wave(590, 'rgba(255,255,255,.2)', 1); });
+    const fly = p.duck || 0; // the duck is launched, and lands on Dave
+    at(452 + fly * 180, 572 + osc(.6) * 4 * (1 - fly) - fly * 142 - Math.sin(fly * Math.PI) * 260, fly * 720, 1, () => { oval(0, 0, 24, 16, '#ffd04a', 3); oval(16, -18, 13, 12, '#ffd04a', 0); cut([26, -20, 42, -16, 27, -11], '#ff8a3d', 0); oval(19, -21, 2.5, 3, '#17101f', 0, 6); });
+    box(344, 600, 592, 18, '#fff', 4); box(356, 618, 568, 120, '#e3f1ee', 6); for (let i = 1; i < 7; i++) box(356 + i * 81, 618, 3, 120, 'rgba(120,170,165,.4)', 0); line([900, 600, 900, 520, 940, 520, 940, 610], 8, '#c3cad4');
+    if (p.spill) { const s = p.spill; for (let i = 0; i < 7; i++) cut([380 + i * 78, 604, 430 + i * 78, 604, 436 + i * 78 + hash(i) * 20, 604 + s * (60 + hash(i + 2) * 70), 386 + i * 78, 604 + s * (40 + hash(i + 5) * 60)], water, 0); c.globalAlpha = s; oval(640, 712, 330, 16, water, 0, 20); c.globalAlpha = 1; }
+    if (!p.cloudIn) theCloud({ x: 850, y: 270, s: .8, hat: 'towel' });
+  },
+
   quiet() { // 27 December, morning. One candle, rain, nothing else.
     box(L, -20, R - L, 780, '#20242c', 0); glow(640, 430, 330, '255,205,130', .28); box(L, 600, R - L, 160, '#181b21', 0); at(640, 604, 0, 1.6, () => { box(-15, -74, 30, 74, '#e9e2d0', 0); const w = osc(.7) * 2; cut([-7, -76, -9, -92, w, -114, 9, -92, 7, -76], '#ffcf73', 0); }); rain(46, 'rgba(150,166,184,.35)', 2);
   },
@@ -246,8 +299,10 @@ const SCENES = {
 
   salta() {
     const p = G.p; wall('#5b1f33', '#2f1420'); for (let i = 0; i < 16; i++) box(L + i * 132, 60, 104, 420, '#692a40', 0); box(L, 500, R - L, 14, '#c99a3c', 0); at(640, 120, 0, 1, () => { box(-210, -46, 420, 88, '#1b0d16', 6); txt('SALTA HOUSE', 0, 0, 66, '#ffd88a'); });
-    pane(985, 200, 190, 220, '#26305a', () => { const a = act('cloud', { x: 1080, y: 320, s: .72 }); if (a) cloud(a); }); if (p.quietRain) { box(985, 200, 190, 220, '#26305a', 0); for (let i = 0; i < 9; i++) star(995 + hash(i) * 170, 210 + hash(i + 5) * 190, 6, '#fff7c9', 4); clipTo(985, 200, 190, 220, () => { const a = act('cloud', { x: 1080, y: 320, s: .72 }); if (a) cloud(a); }); box(1074, 200, 12, 220, '#f4ead4', 0); }
-    for (const x of [210, 420, 860]) { line([x, -20, x, 110], 4, '#c99a3c'); cut([x - 34, 150, x - 18, 108, x + 18, 108, x + 34, 150], '#ffd88a'); glow(x, 170, 170, '255,216,138', .35); } fam({ y: 640 });
+    const wx = 530, wy = 190, ww = 220, wh = 200, inWindow = () => { const a = act('cloud', { x: wx + ww / 2, y: wy + 84, s: .72 }); if (a) cloud(a); }; pane(wx, wy, ww, wh, '#26305a', inWindow);
+    if (p.quietRain) { box(wx, wy, ww, wh, '#26305a', 0); for (let i = 0; i < 9; i++) star(wx + 10 + hash(i) * (ww - 20), wy + 10 + hash(i + 5) * (wh - 30), 6, '#fff7c9', 4); clipTo(wx, wy, ww, wh, inWindow); box(wx + ww / 2 - 6, wy, 12, wh, '#f4ead4', 0); }
+    at(1085, 310, 2, 1, () => { box(-92, -84, 184, 168, '#c99a3c', 6); box(-78, -70, 156, 140, '#f1e4cf', 0); cow(-8, 52, .6, { halo: 1 }); });
+    for (const x of [210, 400, 880]) { line([x, -20, x, 110], 4, '#c99a3c'); cut([x - 34, 150, x - 18, 108, x + 18, 108, x + 34, 150], '#ffd88a'); glow(x, 170, 170, '255,216,138', .35); } fam({ y: 640 });
     box(340, 532, 600, 20, '#fff7ee', 6); cut([340, 552, 940, 552, 960, 740, 320, 740], '#efe4da'); candle(556, 530, .8); candle(728, 530, .8); for (const [k, x] of [['sarah', 470], ['dave', 640], ['jack', 810]]) { plate(x, 524, 70); if (p.food && !p['ate' + k]) steak(x, 510, .86, { fancy: 1 }); if (p.lid > .01) at(x, 520 - (1 - p.lid) * 0 - (p.up || 0) * 190, (p.up || 0) * 20, 1, () => { cut([-66, 0, -58, -40, -26, -64, 26, -64, 58, -40, 66, 0], '#c3cad4'); line([-34, -44, -20, -54], 5, '#fff'); oval(0, -70, 9, 9, '#c3cad4'); }); }
     if (p.up && !p.atedave) { for (let i = 0; i < 12; i++) star(400 + hash(i) * 480, 500 - (T * 60 + i * 50) % 220, 9, '#ffd04a', 4); } if (p.dream) dream(p.dream);
   },

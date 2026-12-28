@@ -28,12 +28,12 @@ function frame(ts) {
 /* ---------- captions, choices, steps ---------- */
 const caption = (who, text) => { $('#who').textContent = who; $('#line').textContent = text; $('#live').textContent = who ? `${who}: ${text}` : text; };
 const clear = () => { $('#who').textContent = ''; $('#line').textContent = ''; $('#acts').replaceChildren(); };
-let home = 640;                                   // where the camera rests; it leans towards whoever is talking
+let home = 640, lean = .45;                       // where the camera rests, and how far it leans towards whoever is talking
 async function say(id, gap = 220) {
-  const [who, text] = LINES[id]; clear(); caption(NAMES[who], text); $('#who').style.color = COL[who]; camT = home + ((G.a[who]?.x ?? WHO[who].x) - 640) * .45; talker = who; flap = 0;
+  const [who, text] = LINES[id]; clear(); caption(NAMES[who], text); $('#who').style.color = COL[who]; camT = home + ((G.a[who]?.x ?? WHO[who].x) - 640) * lean; talker = G.talk = who; flap = 0;
   const d = speed === 1 ? Sound.voice(id) : 0; let cutShort = false;
   await Promise.race([wait(d ? d * 1000 + 60 : 900 + text.length * 52), new Promise(r => skip = () => { cutShort = true; r(); })]);
-  skip = null; talker = null; G.mouth = {}; if (cutShort) Sound.hush(); else await wait(gap);
+  skip = null; talker = G.talk = null; G.mouth = {}; if (cutShort) Sound.hush(); else await wait(gap);
 }
 let asked = 0;
 function ask(prompt, opts) {
@@ -46,9 +46,9 @@ function ask(prompt, opts) {
 const pauseFor = async ms => { await Promise.race([wait(ms), new Promise(r => skip = r)]); skip = null; };
 async function shut(on, quiet) { $('#iris').classList.toggle('shut', on); if (on && !quiet) Sound.fx('whoosh'); await wait(520); }
 async function card(big, small = '') { $('#card b').textContent = big; $('#card span').textContent = small; $('#live').textContent = `${big}. ${small}`; $('#card').classList.add('on'); await pauseFor(2000); $('#card').classList.remove('on'); }
-async function scene(name, p = {}, a = {}, { title, sub, music, amb, cam: x = 640, quiet } = {}) {
+async function scene(name, p = {}, a = {}, { title, sub, music, amb, cam: x = 640, lean: l = .45, quiet } = {}) {
   clear(); await shut(true, quiet); if (music !== undefined) music ? Sound.play(music) : Sound.stop(); Sound.ambience(amb);
-  G.scene = name; G.p = p; G.a = a; G.mouth = {}; home = cam = camT = x; if (title) await card(title, sub); await shut(false, quiet);
+  G.scene = name; G.p = p; G.a = a; G.mouth = {}; home = cam = camT = x; lean = l; if (title) await card(title, sub); await shut(false, quiet);
 }
 const S = { n: 0 }; let stepFx = 0;
 const paint = () => $('#steps b').textContent = Math.round(S.n).toLocaleString('en-GB');
@@ -61,7 +61,7 @@ const TRIP = {
   async arrivals() {
     await scene('arrivals', { bags: 1 }, all({ mood: 1, armL: 90, armR: 90 }, { mood: .6 }, { mood: .1 }), { title: 'Wednesday', sub: '23 December', music: 'polka', amb: 'crowd' }); const { dave: d, sarah: s, jack: j } = G.a, p = G.p;
     await say('a1', 300); Sound.stop(.1); thunder(); p.wet = 1; Sound.ambience('rain'); d.armL = d.armR = 14; d.mood = 0; await wait(900); j.look = -.6; await say('a2'); d.mood = -.5; d.look = .4; await say('a3', 500);
-    G.a.cloud = { look: -1, mood: 1 }; p.belt = 1500; d.look = s.look = j.look = 1; Sound.fx('wheels'); to(p, { belt: 930 }, 2300, t => t); home = camT = 780; await wait(2500); s.wide = 1.15; await say('a4'); Sound.fx('boing'); to(p, { belt: 860 }, 900); d.wide = 1.25; await say('a5', 600);
+    G.a.cloud = { look: -1, mood: 1 }; p.belt = 1500; d.look = s.look = j.look = 1; Sound.fx('wheels'); to(p, { belt: 985 }, 2300, t => t); home = camT = 800; await wait(2500); s.wide = 1.15; await say('a4'); Sound.fx('boing'); to(p, { belt: 925 }, 900); d.wide = 1.25; await say('a5', 600);
   },
   async hotel() {
     await scene('hotel', {}, { ...all({ mood: .9, look: -.4 }, { mood: 1 }, { mood: .2, look: 1 }), cloud: { mood: .2 } }, { title: 'The hotel', sub: 'lovely, actually', music: 'lounge', amb: 'inside' }); const { dave: d, sarah: s, jack: j } = G.a, p = G.p;
@@ -71,30 +71,35 @@ const TRIP = {
     await scene('mine', {}, { ...all({ mood: .9 }, { mood: .5 }, {}), cloud: { hide: 1 } }, { title: 'The salt mine', sub: 'a very long way down', music: 'cave', amb: 'cave' }); const { dave: d, sarah: s, jack: j } = G.a;
     steps(9412); await say('m1', 400); Sound.fx('drip'); await wait(400); Sound.fx('drip'); G.a.cloud = { y: -60, look: -1 }; await to(G.a.cloud, { y: 270 }, 900); d.look = s.look = j.look = 1; d.mood = -.6; d.wide = 1.25; await say('m2', 400); s.look = 0; s.mood = -.3; await say('m3', 300);
     const k = await ask('Somebody is going to lick the wall.', ['Dave', 'Jack', 'Sarah']), a = [d, j, s][k], x = a.x ?? WHO[['dave', 'jack', 'sarah'][k]].x; d.wide = 1; d.mood = .4;
-    if (k !== 2) { s.x = 505; to(s, { x: 610 }, 500); if (k === 0) { d.x = 640; to(j, { x: 778 }, 10); } } a.x = x; a.walk = 1; a.look = -1; await to(a, { x: 412 }, 900, t => t); a.walk = 0; a.tongue = 1; a.tilt = -13; Sound.fx('lick'); await wait(900); a.tongue = 0; a.tilt = 0; a.mood = 1; a.look = .5; await say(['m4', 'm5', 'm6'][k], 500);
+    if (k !== 2) { s.x = 505; to(s, { x: 610 }, 500); if (k === 0) { d.x = 640; to(j, { x: 778 }, 10); } } a.x = x; a.walk = 1; a.look = -1; camT = 530; await to(a, { x: 412 }, 900, t => t); a.walk = 0; a.tongue = 1; a.tilt = -13; G.p.lick = 1; Sound.fx('lick'); await wait(1100); a.tongue = 0; a.tilt = 0; a.mood = 1; a.look = .5; await say(['m4', 'm5', 'm6'][k], 500);
   },
   async walkOne() {
     await scene('walk', {}, { ...all({ mood: .9 }, { mood: .1 }, { mood: -.5 }), cloud: { mood: 1, look: -.6 } }, { title: 'Thursday', sub: 'Christmas Eve, on foot', music: 'march', amb: 'rain' });
-    steps(24870, 9000); await wait(700); await say('w1'); await say('w2'); await say('w3', 700); G.p.sign = 2; G.a.sarah.mood = -.7; await say('w4'); await say('w5', 700);
+    steps(24870, 9000); await wait(700); await say('w1'); await say('w2'); await say('w3', 700); G.p.sign = 2; G.a.sarah.mood = -.7; await say('w4'); await say('w5', 500);
+    const p = G.p, j = G.a.jack; p.pigeon = 300; Sound.fx('coo'); to(p, { pigeon: 1750 }, 9000, t => t); j.look = -1; j.down = 1; await wait(2300); j.look = 1; j.wide = 1.2; await say('w6', 300); G.a.dave.mood = .5; await say('w7', 900);
   },
   async christmasEve() {
     await scene('square', {}, { ...all({ hide: 1 }, { mood: 1, armL: 70, armR: 70, x: 570 }, { mood: 0, x: 720 }), cloud: {} }, { music: 'carols', amb: 'rain' }); const p = G.p; await say('c1', 0); G.a.sarah.armL = G.a.sarah.armR = 14; G.a.sarah.mood = .1; await say('c2'); G.a.sarah.look = 1; await say('c3', 500);
     await scene('frog', { dog: 3 }, { ...all({ mood: 1 }, { look: 1 }, { look: -1 }), cloud: { look: -1, x: 800, y: 130, s: .85 } }, { music: 'carols', amb: 'rain' }); const { dave: d, sarah: s, jack: j } = G.a, f = G.p; Sound.fx('tada'); await say('c4', 300); await say('c5'); d.look = 1; await say('c6', 300);
     f.dog = 1 + await ask('Sauce?', ['Ketchup', 'Mustard', 'Both. All of it.']); d.look = 0; d.tongue = 0; d.mouth = 1; Sound.fx('splat'); f.sauce = 1; kick(8); d.lids = 1; s.wide = j.wide = 1.25; await wait(700); d.lids = 0; await say('c7', 0); d.wide = 1.2; await say('c8'); await say('c9', 700);
-    await scene('shadow', {}, { ...all({ look: 1 }, { look: 1 }, { look: -1 }), cloud: {} }, { title: 'Shadow', sub: 'a resto bar', music: 'waltz', amb: 'inside' }); await say('s1'); G.a.dave.armR = 95; await say('s2', 300); await say('s3', 500); G.a.dave.armR = 14; await say('s4', 900); Sound.fx('ding');
+    await scene('shadow', {}, { ...all({ look: 1 }, { look: 1 }, { look: -1 }), cloud: {} }, { title: 'Shadow', sub: 'a resto bar', music: 'waltz', amb: 'inside', cam: 662, lean: .25 }); await say('s1'); G.a.dave.armR = 95; await say('s2', 300); await say('s3', 500); G.a.dave.armR = 14; await say('s4', 700);
+    G.p.served = .01; Sound.fx('ding'); await to(G.p, { served: 1 }, 450); hop(G.a.dave, 24); G.a.sarah.look = G.a.jack.look = 0; await pauseFor(2200);
   },
   async christmasDay() {
     await scene('hotel', {}, { ...all({ hat: 'santa', mood: .8 }, { mood: 1 }, { hat: 'santa', mood: .1 }), cloud: { hat: 'santa', mood: 1 } }, { title: 'Christmas Day', sub: 'Friday. Rain, obviously', music: 'silent', amb: 'inside' }); const { dave: d, sarah: s, jack: j } = G.a, p = G.p;
-    await say('x1'); d.look = -1; d.mood = 1; await say('x2', 100); Sound.stop(.1); Sound.fx('trombone'); s.mood = -.8; await wait(1500); d.mood = -1; j.mood = -.7; await say('x3', 300); j.look = -1; await say('x4'); s.mood = 1; await say('x5', 300);
-    await scene('sioux', {}, { ...all({ mood: 1 }, { mood: .6 }, { mood: -.8 }), cloud: { mood: 1 } }, { title: 'Sioux', sub: 'steak, half past eight', music: 'western', amb: 'crowd' }); const g = G.a; steps(38266); g.dave.tilt = -5; await say('x6'); g.dave.tilt = 0; await say('x7', 200); G.p.food = 1; Sound.fx('ding'); hop(g.dave, 20); hop(g.sarah, 20); hop(g.jack, 20); g.jack.mood = .9; await wait(600); await say('x8', 600);
+    await say('x1'); d.look = -1; d.mood = 1; await say('x2', 100); Sound.stop(.6); s.mood = -.8; s.look = 0; await wait(900); await say('x3', 100); Sound.fx('trombone'); d.mood = -1; j.mood = -.7; d.tilt = -6; await wait(1500); d.tilt = 0; j.look = -1; await say('x4'); s.mood = 1; await say('x5', 300);
+    await scene('dip', {}, { ...all({ mood: .6 }, { mood: 1 }, { mood: -.5 }), cloud: { look: -1, mood: .2, wide: 1.2 } }, { title: 'The hotel pool', sub: 'small, but popular', music: 'lounge', amb: 'water' }); const h = G.a, q = G.p;
+    await say('q1'); await say('q2', 400); h.dave.look = 1; await say('q3', 100); h.dave.x = 640; await to(h.dave, { x: 676 }, 500); Sound.fx('boing'); hop(h.jack, 18); h.jack.wide = 1.2; await wait(500); h.dave.look = 0; h.dave.mood = 1; await say('q4', 600); h.jack.wide = 1; h.jack.look = 1; h.sarah.look = h.dave.look = 1; await say('q5', 300);
+    h.cloud.y = 270; await to(h.cloud, { y: 200 }, 250); await to(h.cloud, { y: 470 }, 300, t => t * t); q.cloudIn = 1; Sound.fx('splash'); kick(12); h.cloud.mood = 1.3; h.cloud.wide = 1; h.cloud.look = -1; to(q, { squash: 1 }, 250); to(q, { spill: 1 }, 700); to(q, { duck: 1 }, 800, t => t); for (const w of ['sarah', 'dave', 'jack']) { h[w].wide = 1.3; h[w].tilt = -8; h[w].mood = -.4; h[w].look = 1; to(h[w], { x: (h[w].x ?? WHO[w].x) - 40 }, 250); } await pauseFor(2600);
+    await scene('sioux', {}, { ...all({ mood: 1 }, { mood: .6 }, { mood: -.8 }), cloud: { mood: 1 } }, { title: 'Sioux', sub: 'steak, half past eight', music: 'western', amb: 'crowd' }); const g = G.a; steps(38266); g.dave.tilt = -5; g.dave.armR = 150; await say('x6'); g.dave.tilt = 0; g.dave.armR = 14; await say('x7', 200); G.p.food = 1; Sound.fx('ding'); hop(g.dave, 20); hop(g.sarah, 20); hop(g.jack, 20); g.jack.mood = .9; await wait(600); await say('x8', 600);
     Sound.stop(.8); g.jack.mood = 0; g.jack.look = -1; await say('x9', 500); G.p.dream = .01; Sound.play('choir'); await to(G.p, { dream: 1 }, 900); await wait(1500); await to(G.p, { dream: 0 }, 900); g.dave.look = 1; g.dave.down = -.6; await say('x10', 700);
   },
   async boxingDay() {
-    await scene('car', {}, { ...all({ mood: .3 }, { mood: .4 }, { mood: -.4, lids: 1 }), cloud: { look: 1, mood: 1 } }, { title: 'Boxing Day', sub: 'Saturday. A car! No walking!', music: 'march', amb: 'rain' }); Sound.fx('ding'); await say('z1'); G.a.jack.lids = 0; G.a.jack.look = 1; await say('z2'); await say('z3', 800);
+    await scene('car', {}, { ...all({ mood: .3, look: .5 }, { mood: .4, look: .5 }, { mood: -.4, lids: 1, look: .5 }), cloud: { look: 1, mood: 1 } }, { title: 'Boxing Day', sub: 'Saturday. A car! No walking!', music: 'march', amb: 'rain' }); Sound.fx('ding'); await say('z1'); G.a.jack.lids = 0; G.a.jack.look = 1; await say('z2'); await say('z3', 800);
     await scene('mountain', {}, { ...all({ mood: .4 }, { mood: 1, armL: 80, armR: 80 }, { mood: 0 }), cloud: { mood: 1.2, drip: 0, hat: 'snow' } }, { title: 'Zakopane', sub: 'up a mountain', music: 'carols', amb: 'wind' }); const { dave: d, sarah: s, jack: j } = G.a, p = G.p;
-    await say('z4', 200); s.armL = s.armR = 14; await say('z5', 400); d.armL = 120; d.armR = 120; d.mood = 1; await say('z6', 700); j.look = 1; await say('z7'); d.armL = d.armR = 14; await say('z8', 400); await say('z9', 200); d.look = s.look = j.look = 0; d.mood = s.mood = 1; j.mood = .3; Object.assign(G.a.cloud, { x: 150, y: 400 }), to(G.a.cloud, { x: 415 }, 600); await wait(600);
+    await say('z4', 200); s.armL = s.armR = 14; await say('z5', 400); d.armL = 120; d.armR = 120; d.mood = 1; await say('z6', 700); j.look = 1; await say('z7'); d.armL = d.armR = 14; await say('z8', 400); await say('z9', 200); d.look = s.look = j.look = 0; d.mood = s.mood = 1; j.mood = .3; Object.assign(G.a.cloud, { x: 150, y: 400 }), to(G.a.cloud, { x: 432 }, 600); await wait(600);
     p.flash = 1; Sound.fx('camera'); p.photo = .6; to(p, { flash: 0 }, 700); to(p, { photo: 1 }, 300); await pauseFor(2400);
-    await scene('pool', {}, { ...all({ mood: 1, lids: 1 }, { mood: .8 }, { mood: 0 }), cloud: { mood: 1, look: -1 } }, { title: 'The hot pools', sub: 'towels ten zloty', music: 'lounge', amb: 'water' }); const g = G.a; Sound.fx('splash'); await say('p1'); g.dave.lids = 0; await say('p2', 100); await say('p3', 500); await say('p4', 300);
+    await scene('pool', {}, { ...all({ mood: 1, lids: 1 }, { mood: .8 }, { mood: 0 }), cloud: { mood: 1, look: -1 } }, { title: 'The hot pools', sub: 'towels ten zloty', music: 'lounge', amb: 'water' }); const g = G.a; Sound.fx('splash'); await say('p1'); g.dave.lids = 0; g.jack.armL = g.jack.armR = 128; g.jack.mood = .8; await say('p0', 400); g.jack.armL = g.jack.armR = 14; g.jack.mood = 0; await say('p2', 100); await say('p3', 500); await say('p4', 300);
     const q = await ask('How long shall we stay?', ['Five more minutes', 'Until we are prunes', 'For ever']); Sound.fx('splash'); g.dave.lids = q > 0 ? 1 : 0; await say('p5'); g.dave.lids = 0; g.dave.look = 1; await say('p6'); await say('p7', 700);
   },
   async sunday() { // no jokes, no voices, no music
@@ -118,10 +123,12 @@ const TRIP = {
       cv.onpointerdown = e => { const [x, y] = at(e), i = p.targets.findIndex(t => Math.abs(t.x - x) < 86 && Math.abs(t.y - y) < 80); if (i >= 0) shoot(i); else { aim(x, y); bang(); } }; cv.onpointermove = e => aim(...at(e));
       if (auto) K.forEach((_, i) => wait(300 + i * 350).then(() => shoot(i)));
     });
-    await wait(900); clear(); p.gun = 0; d.hide = s.hide = j.hide = 0; Sound.stop(.6); await say('r2'); await say('k7', 300); s.mood = 1; await say('r3', 400); G.a.cloud = { hide: 0, y: -60, mood: -1, look: -1, drip: 0 }; await to(G.a.cloud, { y: 230 }, 700); await say('r4', 900); thunder(6); p.wetIn = 1; G.a.cloud.drip = 1; G.a.cloud.mood = 1; Sound.ambience('rain'); await say('r5', 700);
+    await wait(900); clear(); p.gun = 0; d.hide = s.hide = j.hide = 0; Sound.stop(.6); await say('r2'); await say('k7', 300); s.mood = 1; await say('r3', 400); G.a.cloud = { hide: 0, y: -60, mood: -1, look: -1, drip: 0, plaster: 1 }; await to(G.a.cloud, { y: 230 }, 700); await say('r4', 900); thunder(6); p.wetIn = 1; G.a.cloud.drip = 1; G.a.cloud.mood = 1; Sound.ambience('rain'); await say('r5', 700);
   },
   async walkTwo() {
-    await scene('walk', { night: 1, sign: 1 }, { ...all({ nose: 1, mood: -.4 }, { mood: 0 }, { mood: -.9 }), cloud: { look: -.6 } }, { title: 'Monday night', sub: 'one more short walk', music: 'march', amb: 'rain' }); steps(74998, 7000); await wait(500); await say('v1'); await say('k8', 600); await say('v2'); await say('k9', 700);
+    await scene('walk', { night: 1, sign: 1 }, { ...all({ nose: 1, mood: -.4 }, { mood: 0 }, { mood: -.9 }), cloud: { look: -.6 } }, { title: 'Monday night', sub: 'one more short walk', music: 'march', amb: 'rain' }); steps(74998, 7000); await wait(500); await say('v1'); await say('k8', 600); await say('v2'); await say('k9', 400);
+    const p = G.p, a = G.a; p.taxi = -420; Sound.fx('wheels'); await to(p, { taxi: 600 }, 1500, t => 1 - (1 - t) ** 2); a.jack.look = a.sarah.look = a.dave.look = 0; a.jack.down = a.sarah.down = a.dave.down = 1; a.jack.wide = 1.25; await wait(700); await say('v3', 500);
+    Sound.fx('whoosh'); to(p, { taxi: 2100 }, 1100, t => t * t); await wait(250); Sound.fx('splash'); kick(8); p.splash = 1; to(p, { splash: 0 }, 900, t => t); for (const w of ['sarah', 'dave', 'jack']) { a[w].lids = 1; a[w].mood = -.9; hop(a[w], 16); } await wait(1100); for (const w of ['sarah', 'dave', 'jack']) a[w].lids = 0; await wait(700);
   },
   async salta() {
     await scene('salta', { lid: 1 }, { ...all({ nose: 1, mood: -.8 }, { mood: 1 }, { mood: .3 }), cloud: { mood: -.2, look: -1 } }, { title: 'Salta House', sub: 'at last', music: 'castle', amb: 'softrain' }); const { dave: d, sarah: s, jack: j } = G.a, p = G.p;
@@ -143,7 +150,7 @@ async function chorus() { // three-part harmony about beef
 /* ---------- the album at the end: scenes redrawn small ---------- */
 const SNAPS = [
   ['hotel', { inbed: 1 }, all({ mood: 1, look: 1 }, { mood: 1 }, { hide: 1, mood: .6 }), 'The hotel was lovely', 800], ['mine', {}, { ...all({ x: 412, tongue: 1, tilt: -13, look: -1 }, { mood: -.8, look: -1 }, { look: -1 }), cloud: {} }, 'Salt mine. Salty.', 600], ['frog', { dog: 3 }, { ...all({ mood: 1 }, { look: 1 }, { look: -1 }), cloud: { x: 800, y: 120 } }, 'Fine dining', 700],
-  ['mountain', {}, { ...all({ mood: 1 }, { mood: 1 }, { mood: .3 }), cloud: { x: 415, y: 400, drip: 0, hat: 'snow' } }, 'The view', 680], ['pool', {}, { ...all({ mood: 1, lids: 1 }, { mood: 1 }, { mood: .5 }), cloud: { mood: 1 } }, 'Best rain so far', 720], ['walk', { night: 1 }, { ...all({ mood: .9 }, { mood: -.4 }, { mood: -.9 }), cloud: {} }, 'A short walk', 700], ['heaven', {}, { ...all(), cloud: {} }, 'A5', 640]
+  ['mountain', {}, { ...all({ mood: 1 }, { mood: 1 }, { mood: .3 }), cloud: { x: 415, y: 400, drip: 0, hat: 'snow' } }, 'The view', 680], ['pool', {}, { ...all({ mood: 1, lids: 1 }, { mood: 1 }, { mood: .5 }), cloud: { mood: 1 } }, 'Best rain so far', 720], ['walk', { night: 1, taxi: 610 }, { ...all({ mood: .9 }, { mood: -.4, look: 0, down: 1 }, { mood: -.9, look: 0, down: 1 }), cloud: {} }, 'A short walk', 700], ['heaven', {}, { ...all(), cloud: {} }, 'A5', 640]
 ];
 function album() {
   const keep = { scene: G.scene, p: G.p, a: G.a, mouth: G.mouth }, box = $('#pics'); box.replaceChildren(); SNAPS.forEach(([sc, p, a, text, x], i) => { Object.assign(G, { scene: sc, p, a, mouth: {} }); const f = document.createElement('figure'), k = document.createElement('canvas'), q = document.createElement('figcaption'); k.width = 480; k.height = 400; q.textContent = text; f.style.setProperty('--r', [-3, 2, -1.5, 3, -2, 1.5, -2.5][i] + 'deg'); drawFrame(k.getContext('2d'), 480, 400, x, 1, 0); f.append(k, q); box.append(f); }); Object.assign(G, keep); $('#album').hidden = false;
