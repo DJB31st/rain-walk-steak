@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>How Rain, Walk, Steak was made</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Londrina Solid";font-weight:900;font-display:swap;src:url(londrina-solid-latin-900-normal.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#1c2338;--paper:#fff7e2;--kraft:#d3dde6;--red:#1f5f8b;--gold:#ffd04a;--teal:#6cc4ff}
+*{box-sizing:border-box}
+p{max-width:42rem;margin:.6rem 0}
+body{margin:0;background:var(--kraft);color:var(--ink);font:400 1.1rem/1.6 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,button,.btn,.num,th{font-family:"Londrina Solid",Impact,sans-serif;font-weight:900;line-height:1.05}
+header{background:var(--red);color:var(--paper);padding:clamp(2rem,6vw,4.5rem) 1.2rem clamp(3rem,7vw,5rem);clip-path:polygon(0 0,100% 0,100% 95%,88% 100%,74% 95%,60% 99%,45% 94%,30% 100%,14% 95%,0 99%)}
+header>*,main{max-width:62rem;margin-inline:auto}
+h1{font-size:clamp(2.8rem,9vw,6rem);margin-block:0 1rem;text-wrap:balance}
+header>h1,header>p{max-width:59.6rem;margin-inline:auto}
+header p{font-size:1.25rem;line-height:1.5}
+header p span{display:block;max-width:42rem}
+main{padding:1rem 1.2rem 5rem}
+section{margin-top:3.5rem}
+h2{font-size:clamp(2rem,5vw,3.2rem);margin:0 0 .6rem;text-wrap:balance}
+h3{font-size:1.5rem;margin:0 0 .3rem}
+.sheet{background:var(--paper);box-shadow:4px 6px 0 rgba(28,35,56,.22);padding:clamp(1rem,3vw,1.8rem);margin-top:1.3rem}
+.btn,button{display:inline-block;background:var(--gold);color:var(--ink);border:0;padding:.6rem 1.1rem .7rem;min-height:46px;font-size:1.25rem;text-decoration:none;cursor:pointer;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
+.btn:hover,button:hover{background:#ffe08a}
+button:active,.btn:active{transform:translate(3px,4px);box-shadow:none}
+button:focus-visible,a:focus-visible{outline:4px solid #2b4fa0;outline-offset:3px}
+button[aria-pressed=true]{background:var(--teal)}
+.bar{display:grid;grid-template-columns:minmax(8rem,15rem) 1fr;gap:.2rem 1rem;align-items:center;margin:.75rem 0}
+.bar div{display:flex;align-items:center;gap:.6rem}
+.bar i{display:block;height:1.9rem;width:calc(var(--s)/1242*68%);min-width:5px;background:var(--red)}
+.bar .num{font-size:1.25rem;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:1.3rem;padding:.3rem 1rem .5rem 0}
+td{border-top:2px solid var(--kraft);padding:.6rem 1rem .6rem 0;vertical-align:top}
+td:first-child{font-weight:700}
+canvas{display:block;width:100%;background:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
+#cap{min-height:1.6em;font-weight:700;margin-top:.8rem}
+.frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem;margin-top:1.3rem}
+.frames figure{margin:0;background:var(--paper);padding:.6rem .6rem .8rem;box-shadow:4px 6px 0 rgba(28,35,56,.22)}
+.frames figcaption{padding-top:.5rem;line-height:1.4}
+ol.say{list-style:none;padding:0;margin:0}
+ol.say li{display:grid;grid-template-columns:auto minmax(7rem,10rem) 1fr;align-items:center;gap:.2rem 1rem;padding:.6rem 0;border-top:2px solid var(--kraft)}
+ol.say li:first-child{border:0}
+ol.say b{font:900 1.4rem/1.2 "Londrina Solid",Impact,sans-serif}
+ol.say .win b{color:#14705f}
+@media (max-width:560px){.bar{grid-template-columns:1fr}ol.say li{grid-template-columns:auto 1fr}ol.say span{grid-column:1/-1}table,tbody,tr,td{display:block}thead{display:none}td{padding:.1rem 0}td:first-child{padding-top:.7rem}td+td{border:0}td:last-child{padding-bottom:.7rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>How Rain, Walk, Steak was made</h1>
+  <p><span>Dave sent three photos and a few messages. Claude, working in Claude Code, read the calendar, wrote the script, cut out the art, recorded the voices and had a first version in 15 minutes. Then a second Claude had a go at making it funnier.</span></p>
+  <p><a class="btn" href="index.html">Watch it first (spoilers below)</a></p>
+</header>
+<main>
+
+<section>
+  <h2>What Dave asked for</h2>
+  <p>A new version of <a href="https://djb31st.github.io/daves-last-day/">Dave's Last Day</a> with no work in it at all, just the family holiday. Dave, Sarah and Jack. The better voices. A roundup of what everyone did, ending with the shooting and then the A5 wagyu, "that was better than drugs!"</p>
+  <p>The rest arrived in bits while it was being made: it rained most of the time, the hotel was lovely, Dave got a cold on the last day, and there was a LOT of walking. Those four became the cloud, the pillows, the blocked nose and the step counter.</p>
+</section>
+
+<section>
+  <h2>Where the 38 minutes went</h2>
+  <p>Taken from the session log, from Dave's request to the improved version going online.</p>
+  <div class="sheet" id="time"></div>
+  <p>The hotel pool went in partway through the long bar, when Dave mentioned that it was busy and small.</p>
+</section>
+
+<section>
+  <h2>From holiday to cartoon</h2>
+  <p>The running order came from the family calendar, checked against booking emails and taxi receipts, because a calendar only knows what you meant to do.</p>
+  <div class="sheet"><table>
+    <thead><tr><th>What happened</th><th>In the cartoon</th></tr></thead>
+    <tbody>
+      <tr><td>No queues at the airport</td><td>"And the forecast is glorious." Thunder</td></tr>
+      <tr><td>Salt mine</td><td>Somebody has to lick the wall. You pick who</td></tr>
+      <tr><td>A hot dog from the corner shop</td><td>"A thousand years of Polish cooking"</td></tr>
+      <tr><td>Dinner somewhere very dark</td><td>Everyone is a shadow puppet, and Dave orders a coat</td></tr>
+      <tr><td>Salta House was closed on Christmas Day</td><td>"So what's plan B?" "Also steak."</td></tr>
+      <tr><td>A small, busy hotel pool</td><td>A length takes one step</td></tr>
+      <tr><td>A mountain in thick fog</td><td>"Which bit's the view?" "The grey bit."</td></tr>
+      <tr><td>Outdoor hot pools</td><td>"To sit in hotter rain."</td></tr>
+      <tr><td>Two hours booked at the shooting range, one used</td><td>"We're very efficiedt."</td></tr>
+      <tr><td>A5 wagyu</td><td>Flying cows and three-part harmony</td></tr>
+    </tbody></table></div>
+  <p>Made up: every word anyone says, the pigeon, the size of the pool and the step count. Nobody counted the steps. It felt like 74,998.</p>
+  <p>The family also visited Auschwitz-Birkenau. That part has no jokes, no voices, no music and no characters. It is one candle and the rain.</p>
+</section>
+
+<section>
+  <h2>Meet the cast</h2>
+  <p>Dave, Sarah and Jack were drawn from the photos: the black puffer jacket, the long coat with the fleece lining, the beanie with the fringe poking out. The photos themselves aren't used. Mouths open to match how loud the voice is, measured many times a second.</p>
+  <div class="sheet">
+    <canvas id="cast" width="1280" height="560" role="img" aria-label="The selected character, talking"></canvas>
+    <p id="cap" aria-live="polite"></p>
+    <div class="row" id="who"></div>
+  </div>
+  <p>The voices are Kokoro, a free speech model that runs on an ordinary computer. The cloud never says a word.</p>
+</section>
+
+<section>
+  <h2>Giving Dave a cold</h2>
+  <p>A blocked nose takes two tricks. First the script is misspelled, so every M becomes a B and every N becomes a D. Then the recording is filtered: the top end is cut off, a hole is made in the middle and a honk is added at the bottom.</p>
+  <div class="sheet"><ol class="say">
+    <li><button data-p="cold-first" aria-label="Play the first try">Play</button><b>First try</b><span>Typed as "It's id the callydder". It read "id" as the letters I.D., so the package was in "the I.D. collider".</span></li>
+    <li><button data-p="cold-clean" aria-label="Play it without the filter">Play</button><b>Fixed, no filter</b><span>Spelled out in phonetic symbols instead. The right words, but a perfectly healthy nose.</span></li>
+    <li class="win"><button data-c="k5" aria-label="Play the final version">Play</button><b>With the cold</b><span>The one in the cartoon.</span></li>
+  </ol></div>
+</section>
+
+<section>
+  <h2>Singing about beef</h2>
+  <p>The tune is Handel's Hallelujah chorus, with "A5 wagyu" in place of the hallelujahs. None of the three can sing, so each syllable was spoken once, then its pitch was replaced with the right note and its vowel stretched to fit. The wobble on the long notes was added afterwards.</p>
+  <div class="sheet"><ol class="say">
+    <li><button data-p="wagyu-first" aria-label="Play the first spoken try">Play</button><b>Just saying it</b><span>The first try came out as "uh five".</span></li>
+    <li><button data-p="sing-sarah" aria-label="Play Sarah's part">Play</button><b>Sarah</b><span>The tune.</span></li>
+    <li><button data-p="sing-jack" aria-label="Play Jack's part">Play</button><b>Jack</b><span>The harmony underneath.</span></li>
+    <li><button data-p="sing-dave" aria-label="Play Dave's part">Play</button><b>Dave</b><span>The low bit.</span></li>
+    <li class="win"><button data-c="songWagyu" aria-label="Play everyone together">Play</button><b>Everyone</b><span>All three at once. In the cartoon there is also a band.</span></li>
+  </ol></div>
+  <p>The band, the rain, the thunder and the sad trombone are not recordings. Your browser plays them live.</p>
+</section>
+
+<section>
+  <h2>The second opinion</h2>
+  <p>Dave wondered whether a different Claude model would have done it better. So it was handed the finished cartoon, told to use its own taste, and left alone for 20 minutes.</p>
+  <div class="sheet"><ul>
+    <li>It wrote the pigeon, which overtakes everyone on Christmas Eve and has a taxi by Monday.</li>
+    <li>It had Dave's coat arrive on a plate, steaming.</li>
+    <li>It moved the sad trombone, which was going off before the bad news instead of after it.</li>
+    <li>It gave everyone swinging arms and stepping feet, and made them look at whoever is talking.</li>
+    <li>It moved the window at Salta House so that the cloud, and the last joke, can be seen on a phone.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>The art</h2>
+  <p>There are no image files. Every shape is a list of corners, cut slightly wonky with a hard shadow, then redrawn 12 times a second so it moves like stop-motion paper. These frames are being drawn by this page now.</p>
+  <div class="frames" id="frames"></div>
+</section>
+
+<section>
+  <h2>Checking it without eyes or ears</h2>
+  <div class="sheet"><ul>
+    <li>The cartoon played itself at nine times normal speed, on a computer-sized screen and a phone-sized one side by side, taking snapshots all the way through.</li>
+    <li>The snapshots showed that on phones the cloud, the star of the show, was floating off the edge of the screen. It was moved in.</li>
+    <li>Every chapter was then played at normal speed while the page listened for lines that made no sound.</li>
+    <li>Claude can't hear. Whether anyone sounds right was left to Dave.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>In numbers</h2>
+  <div class="sheet"><table><tbody>
+    <tr><td>Recorded lines</td><td>103, plus a sneeze and a song</td></tr>
+    <tr><td>One playthrough</td><td>About 6 minutes</td></tr>
+    <tr><td>Audio download</td><td>1.6 MB, the biggest file by far</td></tr>
+    <tr><td>Built with</td><td>Plain HTML, canvas and Web Audio. No frameworks or game engine</td></tr>
+    <tr><td>Hosting</td><td>GitHub Pages, free</td></tr>
+    <tr><td>Places Jack now lives</td><td>3</td></tr>
+    <tr><td>Coats eaten</td><td>1</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:2rem"><a class="btn" href="index.html">Back to the cartoon</a></p>
+</section>
+</main>
+
+<script src="lines.js?v=2"></script>
+<script src="voices.js?v=2"></script>
+<script src="art.js?v=2"></script>
+<script src="audio.js?v=2"></script>
+<script>
+const $ = s => document.querySelector(s), el = (t, x) => { const e = document.createElement(t); if (x) e.textContent = x; return e; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+[['Calendar, emails and receipts', 167], ['Script and voices', 148], ['Artwork', 161], ['Story, music and first test', 178], ['Checking and fixing', 255], ['The second Claude', 1242], ['Final check and going live', 125]].forEach(([n, s]) => {
+  const d = el('div'); d.className = 'bar'; d.style.setProperty('--s', s); const b = el('div'), v = el('span', Math.floor(s / 60) + ' min ' + (s % 60) + ' sec'); v.className = 'num'; b.append(el('i'), v); d.append(el('span', n), b); $('#time').append(d);
+});
+
+/* id, button, line, scene, the character's pose, anything else the scene needs */
+const CAST = [
+  ['dave', 'Dave', 'h2', 'hotel', { mood: .9 }], ['sarah', 'Sarah', 's3', 'square', { x: 640, mood: .4 }], ['jack', 'Jack', 'z5', 'mountain', { x: 640 }],
+  ['dave', 'Dave with a cold', 'k3', 'hotel', { mood: -.6, nose: 1 }, { sick: 1 }], ['dave', 'Dave, after the wagyu', 'f7', 'salta', { mood: 1, wide: 1.3 }], ['cloud', 'The cloud', '', 'square', { x: 640, y: 380, s: 1.7, mood: 1 }]
+];
+let pick = CAST[0], ready, clip = new Audio(), talkTo = 0, flap = 0; const bytes = Sound.load();
+const start = () => ready ??= (async () => { Sound.init(); await Sound.decode(await bytes); })();
+const quiet = () => { clip.pause(); if (ready) Sound.hush(); talkTo = 0; };
+async function speak(c) {
+  quiet(); pick = c; document.querySelectorAll('#who button').forEach((b, i) => b.setAttribute('aria-pressed', CAST[i] === c)); $('#cap').textContent = c[2] ? `${c[1]}: ${LINES[c[2]][1]}` : `${c[1]}: (rains)`;
+  if (c[2]) { await start(); if (pick !== c) return; Sound.voice(c[2]); talkTo = performance.now() + CLIPS[c[2]][1] * 1000 + 120; }
+}
+CAST.forEach(c => { const b = el('button', c[1]); b.setAttribute('aria-pressed', c === pick); b.onclick = () => speak(c); $('#who').append(b); });
+$('#cap').textContent = 'Pick someone.';
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { quiet(); clip = new Audio(`making/${b.dataset.p}.mp3`); clip.play(); });
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { quiet(); await start(); Sound.voice(b.dataset.c); });
+
+const FR = [
+  ['dip', { cloudIn: 1, squash: 1, spill: 1, duck: 1 }, { sarah: { x: 465, tilt: -8, wide: 1.3 }, dave: { x: 636, tilt: -8, wide: 1.3 }, jack: { x: 738, tilt: -8, wide: 1.3 }, cloud: { mood: 1.3, look: -1 } }, 'The hotel pool, with room for one more.'],
+  ['mountain', {}, { sarah: { mood: 1 }, dave: { mood: 1 }, jack: { mood: .3 }, cloud: { x: 415, y: 400, drip: 0, hat: 'snow' } }, 'The same spot as the photos, view included.'],
+  ['walk', { night: 1, taxi: 610 }, { sarah: { mood: -.4, look: 0, down: 1 }, dave: { nose: 1, look: 0, down: 1 }, jack: { mood: -.9, look: 0, down: 1 }, cloud: {} }, 'The pigeon got a taxi.'],
+  ['heaven', {}, { sarah: {}, dave: {}, jack: {}, cloud: {} }, 'What A5 does to a person.']
+].map(f => { const g = el('figure'), k = el('canvas'); k.width = 640; k.height = 360; k.setAttribute('role', 'img'); k.setAttribute('aria-label', f[3]); g.append(k, el('figcaption', f[3])); $('#frames').append(g); return [k.getContext('2d'), ...f]; });
+const big = $('#cast').getContext('2d'); let step = -1;
+const seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target))); [$('#cast'), ...FR.map(f => f[0].canvas)].forEach(k => io.observe(k));
+function paint(ctx, scene, p, a, m) { G.scene = scene; G.p = p; G.a = a; G.mouth = m || {}; drawFrame(ctx, ctx.canvas.width, ctx.canvas.height, 640); }
+function loop(t) {
+  requestAnimationFrame(loop); const s = Math.floor(t / 1000 * 12); if (s === step) return; step = s; T = calm ? 3 : s / 12; boil = calm ? 0 : Math.floor(T * 4) % 3;
+  const l = Sound.loud(); flap = t < talkTo && l > 0 ? flap * .35 + l * .65 : 0; const [k, , , scene, a, p] = pick;
+  if (seen.has($('#cast'))) paint(big, scene, { ...p }, { [k]: { ...a } }, { [k]: flap });
+  FR.forEach(([ctx, sc, q, ac]) => { if (seen.has(ctx.canvas)) paint(ctx, sc, q, ac); });
+}
+document.fonts.load('900 40px "Londrina Solid"').finally(() => requestAnimationFrame(loop));
+</script>
+</body>
+</html>

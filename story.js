@@ -167,6 +167,7 @@ const poke = () => { if (paused) pause(false); else if (skip) skip(); };
 $('#stage').addEventListener('click', e => { if (!e.target.closest('button, a, #album') && !cv.onpointerdown) poke(); }); $('#panel').addEventListener('click', e => { if (!e.target.closest('button')) poke(); });
 addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button, a')) { e.preventDefault(); poke(); } if (/^[1-5]$/.test(e.key)) document.querySelectorAll('#acts button')[e.key - 1]?.click(); });
 function pause(p) { paused = p; Sound.pause(p); $('#pause').textContent = p ? 'Play' : 'Pause'; $('#pause').setAttribute('aria-pressed', p); }
+$('#how').onclick = () => { if (!$('#title')) pause(true); };      // opens in a new tab, so hold the story
 $('#pause').onclick = () => pause(!paused); let hushd = false; $('#mute').onclick = () => { hushd = !hushd; Sound.mute(hushd); $('#mute').textContent = hushd ? 'Unmute' : 'Mute'; $('#mute').setAttribute('aria-pressed', hushd); };
 G.a = { ...all({ mood: 1 }, { mood: 1 }, { mood: .1 }), cloud: { x: 800, y: 230, mood: 1, look: -.6 } }; requestAnimationFrame(frame); $('#iris').classList.remove('shut'); document.fonts?.load('900 40px "Londrina Solid"');
 const bytes = Sound.load();

@@ -68,4 +68,4 @@ def main():
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-b:a', '64k', str(HERE / 'voices.mp3')], check=True); wav.unlink()
     (HERE / 'voices.js').write_text('/* Made by tools/voices.py: [start, length] in seconds within voices.mp3 */\nconst CLIPS = ' + json.dumps(idx) + ';\n')
     print(len(clips), 'clips', round(at / SR), 's'); print({i: d for i, (s, d) in idx.items()})
-main()
+if __name__ == '__main__': main()
