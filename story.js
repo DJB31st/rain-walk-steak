@@ -78,27 +78,39 @@ const TRIP = {
     steps(24870, 9000); await wait(700); await say('w1'); await say('w2'); await say('w3', 700); G.p.sign = 2; G.a.sarah.mood = -.7; await say('w4'); await say('w5', 500);
     const p = G.p, j = G.a.jack; p.pigeon = 300; Sound.fx('coo'); to(p, { pigeon: 1750 }, 9000, t => t); j.look = -1; j.down = 1; await wait(2300); j.look = 1; j.wide = 1.2; await say('w6', 300); G.a.dave.mood = .5; await say('w7', 900);
   },
-  async christmasEve() {
+  async market() {
     await scene('square', {}, { ...all({ hide: 1 }, { mood: 1, armL: 70, armR: 70, x: 570 }, { mood: 0, x: 720 }), cloud: {} }, { music: 'carols', amb: 'rain' }); const p = G.p; await say('c1', 0); G.a.sarah.armL = G.a.sarah.armR = 14; G.a.sarah.mood = .1; await say('c2'); G.a.sarah.look = 1; await say('c3', 500);
+  },
+  async hotDog() {
     await scene('frog', { dog: 3 }, { ...all({ mood: 1 }, { look: 1 }, { look: -1 }), cloud: { look: -1, x: 800, y: 130, s: .85 } }, { music: 'carols', amb: 'rain' }); const { dave: d, sarah: s, jack: j } = G.a, f = G.p; Sound.fx('tada'); await say('c4', 300); await say('c5'); d.look = 1; await say('c6', 300);
     f.dog = 1 + await ask('Sauce?', ['Ketchup', 'Mustard', 'Both. All of it.']); d.look = 0; d.tongue = 0; d.mouth = 1; Sound.fx('splat'); f.sauce = 1; kick(8); d.lids = 1; s.wide = j.wide = 1.25; await wait(700); d.lids = 0; await say('c7', 0); d.wide = 1.2; await say('c8'); await say('c9', 700);
+  },
+  async shadow() {
     await scene('shadow', {}, { ...all({ look: 1 }, { look: 1 }, { look: -1 }), cloud: {} }, { title: 'Shadow', sub: 'a resto bar', music: 'waltz', amb: 'inside', cam: 662, lean: .25 }); await say('s1'); G.a.dave.armR = 95; await say('s2', 300); await say('s3', 500); G.a.dave.armR = 14; await say('s4', 700);
     G.p.served = .01; Sound.fx('ding'); await to(G.p, { served: 1 }, 450); hop(G.a.dave, 24); G.a.sarah.look = G.a.jack.look = 0; await pauseFor(2200);
   },
-  async christmasDay() {
+  async cancelled() {
     await scene('hotel', {}, { ...all({ hat: 'santa', mood: .8 }, { mood: 1 }, { hat: 'santa', mood: .1 }), cloud: { hat: 'santa', mood: 1 } }, { title: 'Christmas Day', sub: 'Friday. Rain, obviously', music: 'silent', amb: 'inside' }); const { dave: d, sarah: s, jack: j } = G.a, p = G.p;
     await say('x1'); d.look = -1; d.mood = 1; await say('x2', 100); Sound.stop(.6); s.mood = -.8; s.look = 0; await wait(900); await say('x3', 100); Sound.fx('trombone'); d.mood = -1; j.mood = -.7; d.tilt = -6; await wait(1500); d.tilt = 0; j.look = -1; await say('x4'); s.mood = 1; await say('x5', 300);
+  },
+  async hotelPool() {
     await scene('dip', {}, { ...all({ mood: .6 }, { mood: 1 }, { mood: -.5 }), cloud: { look: -1, mood: .2, wide: 1.2 } }, { title: 'The hotel pool', sub: 'small, but popular', music: 'lounge', amb: 'water' }); const h = G.a, q = G.p;
     await say('q1'); await say('q2', 400); h.dave.look = 1; await say('q3', 100); h.dave.x = 640; await to(h.dave, { x: 676 }, 500); Sound.fx('boing'); hop(h.jack, 18); h.jack.wide = 1.2; await wait(500); h.dave.look = 0; h.dave.mood = 1; await say('q4', 600); h.jack.wide = 1; h.jack.look = 1; h.sarah.look = h.dave.look = 1; await say('q5', 300);
     h.cloud.y = 270; await to(h.cloud, { y: 200 }, 250); await to(h.cloud, { y: 470 }, 300, t => t * t); q.cloudIn = 1; Sound.fx('splash'); kick(12); h.cloud.mood = 1.3; h.cloud.wide = 1; h.cloud.look = -1; to(q, { squash: 1 }, 250); to(q, { spill: 1 }, 700); to(q, { duck: 1 }, 800, t => t); for (const w of ['sarah', 'dave', 'jack']) { h[w].wide = 1.3; h[w].tilt = -8; h[w].mood = -.4; h[w].look = 1; to(h[w], { x: (h[w].x ?? WHO[w].x) - 40 }, 250); } await pauseFor(2600);
+  },
+  async sioux() {
     await scene('sioux', {}, { ...all({ mood: 1 }, { mood: .6 }, { mood: -.8 }), cloud: { mood: 1 } }, { title: 'Sioux', sub: 'steak, half past eight', music: 'western', amb: 'crowd' }); const g = G.a; steps(38266); g.dave.tilt = -5; g.dave.armR = 150; await say('x6'); g.dave.tilt = 0; g.dave.armR = 14; await say('x7', 200); G.p.food = 1; Sound.fx('ding'); hop(g.dave, 20); hop(g.sarah, 20); hop(g.jack, 20); g.jack.mood = .9; await wait(600); await say('x8', 600);
     Sound.stop(.8); g.jack.mood = 0; g.jack.look = -1; await say('x9', 500); G.p.dream = .01; Sound.play('choir'); await to(G.p, { dream: 1 }, 900); await wait(1500); await to(G.p, { dream: 0 }, 900); g.dave.look = 1; g.dave.down = -.6; await say('x10', 700);
   },
-  async boxingDay() {
+  async car() {
     await scene('car', {}, { ...all({ mood: .3, look: .5 }, { mood: .4, look: .5 }, { mood: -.4, lids: 1, look: .5 }), cloud: { look: 1, mood: 1 } }, { title: 'Boxing Day', sub: 'Saturday. A car! No walking!', music: 'march', amb: 'rain' }); Sound.fx('ding'); await say('z1'); G.a.jack.lids = 0; G.a.jack.look = 1; await say('z2'); await say('z3', 800);
+  },
+  async mountain() {
     await scene('mountain', {}, { ...all({ mood: .4 }, { mood: 1, armL: 80, armR: 80 }, { mood: 0 }), cloud: { mood: 1.2, drip: 0, hat: 'snow' } }, { title: 'Zakopane', sub: 'up a mountain', music: 'carols', amb: 'wind' }); const { dave: d, sarah: s, jack: j } = G.a, p = G.p;
     await say('z4', 200); s.armL = s.armR = 14; await say('z5', 400); d.armL = 120; d.armR = 120; d.mood = 1; await say('z6', 700); j.look = 1; await say('z7'); d.armL = d.armR = 14; await say('z8', 400); await say('z9', 200); d.look = s.look = j.look = 0; d.mood = s.mood = 1; j.mood = .3; Object.assign(G.a.cloud, { x: 150, y: 400 }), to(G.a.cloud, { x: 432 }, 600); await wait(600);
     p.flash = 1; Sound.fx('camera'); p.photo = .6; to(p, { flash: 0 }, 700); to(p, { photo: 1 }, 300); await pauseFor(2400);
+  },
+  async hotPools() {
     await scene('pool', {}, { ...all({ mood: 1, lids: 1 }, { mood: .8 }, { mood: 0 }), cloud: { mood: 1, look: -1 } }, { title: 'The hot pools', sub: 'towels ten zloty', music: 'lounge', amb: 'water' }); const g = G.a; Sound.fx('splash'); await say('p1'); g.dave.lids = 0; g.jack.armL = g.jack.armR = 128; g.jack.mood = .8; await say('p0', 400); g.jack.armL = g.jack.armR = 14; g.jack.mood = 0; await say('p2', 100); await say('p3', 500); await say('p4', 300);
     const q = await ask('How long shall we stay?', ['Five more minutes', 'Until we are prunes', 'For ever']); Sound.fx('splash'); g.dave.lids = q > 0 ? 1 : 0; await say('p5'); g.dave.lids = 0; g.dave.look = 1; await say('p6'); await say('p7', 700);
   },
@@ -106,6 +118,8 @@ const TRIP = {
     $('#steps').style.visibility = 'hidden'; await scene('quiet', {}, {}, { music: null, amb: 'softrain', quiet: 1 }); $('#who').style.color = '#cfd6e0';
     for (const t of ['On Sunday morning we went to Auschwitz-Birkenau.', 'There are no jokes in this part.', 'We went so that we would remember.']) { caption('Sunday 27 December', t); await pauseFor(4600); }
     clear(); await pauseFor(1800);
+  },
+  async shadowAgain() {
     await scene('shadow', { steak: 1, noCoat: 1 }, { ...all({ look: -.5 }, { look: 1 }, { look: -1 }), cloud: { mood: .2 } }, { music: 'waltz', amb: 'softrain', quiet: 1 }); $('#steps').style.visibility = ''; steps(61503); await say('t1', 500); await say('t2', 400); await say('t3', 900);
   },
   async cold() {
@@ -136,6 +150,10 @@ const TRIP = {
     p.atedave = 1; d.lids = 1; Sound.fx('pop'); await wait(1500); d.lids = 0; d.nose = 0; d.wide = 1.35; Sound.fx('ding'); await wait(700); d.mood = .6; await say('f4', 500); p.atejack = 1; j.lids = 1; Sound.fx('pop'); await wait(700); j.lids = 0; j.wide = 1.35; await say('f5', 300); p.atesarah = 1; s.lids = 1; Sound.fx('pop'); await wait(700); s.lids = 0; s.wide = 1.35; await say('f6', 100);
     clear(); $('#iris').classList.remove('shut'); G.scene = 'heaven'; cam = camT = home = 640; kick(14); await chorus(); G.scene = 'salta'; cam = camT = 640; await wait(1300); d.armL = d.armR = 130; d.mood = 1; await say('f7', 900); d.armL = d.armR = 14; s.look = 1; s.wide = d.wide = j.wide = 1; await say('f8', 400); await say('f9', 500); j.mood = .8; await say('f10', 900);
     G.a.cloud.drip = 0; G.a.cloud.gold = 1; G.a.cloud.mood = 1.3; p.quietRain = 1; s.look = 1; await say('f11', 700); d.look = 1; await say('f12', 900); p.quietRain = 0; Object.assign(G.a.cloud, { gold: 0, drip: 1 }); thunder(14); Sound.ambience('rain'); s.mood = -.4; j.mood = -.4; await wait(900); await sneeze(); await wait(600);
+  },
+  async end() {
+    clear(); await shut(true); Sound.ambience('softrain'); Sound.play('jingle'); Object.assign(G, { scene: 'square', p: {}, a: { ...all({ mood: 1 }, { mood: 1 }, { mood: .4 }), cloud: { mood: 1 } }, mouth: {} }); cam = camT = home = 640; album(); clearInterval(stepFx); $('#steps').hidden = false; $('#steps b').textContent = 'LOADS'; await shut(false); document.body.dataset.done = 1;
+    const again = ask('Kraków: wet, walked and wagyued. See you next year.', ['Go again']); $('#who').textContent = 'The end'; await again;
   }
 };
 async function sneeze() {
@@ -156,19 +174,44 @@ function album() {
   const keep = { scene: G.scene, p: G.p, a: G.a, mouth: G.mouth }, box = $('#pics'); box.replaceChildren(); SNAPS.forEach(([sc, p, a, text, x], i) => { Object.assign(G, { scene: sc, p, a, mouth: {} }); const f = document.createElement('figure'), k = document.createElement('canvas'), q = document.createElement('figcaption'); k.width = 480; k.height = 400; q.textContent = text; f.style.setProperty('--r', [-3, 2, -1.5, 3, -2, 1.5, -2.5][i] + 'deg'); drawFrame(k.getContext('2d'), 480, 400, x, 1, 0); f.append(k, q); box.append(f); }); Object.assign(G, keep); $('#album').hidden = false;
 }
 
-async function play() {
-  S.n = 0; paint(); $('#steps').hidden = true; asked = 0; const names = Object.keys(TRIP), from = Math.max(0, names.indexOf(Q.get('from'))); for (const n of names.slice(from)) { document.body.dataset.chapter = n; await TRIP[n](); }
-  clear(); await shut(true); Sound.ambience('softrain'); Sound.play('jingle'); Object.assign(G, { scene: 'square', p: {}, a: { ...all({ mood: 1 }, { mood: 1 }, { mood: .4 }), cloud: { mood: 1 } }, mouth: {} }); cam = camT = home = 640; album(); clearInterval(stepFx); $('#steps').hidden = false; $('#steps b').textContent = 'LOADS'; await shut(false); document.body.dataset.done = 1;
-  await new Promise(r => { ask('Kraków: wet, walked and wagyued. See you next year.', ['Go again']).then(r); $('#who').textContent = 'The end'; }); $('#album').hidden = true; Sound.stop();
+/* ---------- chapters ---------- */
+/* name in TRIP, name in the menu, steps walked by then */
+const DAYS = [
+  ['Wednesday', [['arrivals', 'The airport', 0], ['hotel', 'The hotel', 0], ['mine', 'Salt mine', 0]]],
+  ['Christmas Eve', [['walkOne', 'A short walk', 9412], ['market', 'The market', 24870], ['hotDog', 'The hot dog', 24870], ['shadow', 'Shadow', 24870]]],
+  ['Christmas Day', [['cancelled', 'Cancelled', 24870], ['hotelPool', 'Hotel pool', 24870], ['sioux', 'Sioux', 24870]]],
+  ['Boxing Day', [['car', 'The car', 38266], ['mountain', 'The mountain', 38266], ['hotPools', 'Hot pools', 38266]]],
+  ['Sunday', [['sunday', 'The morning', 38266], ['shadowAgain', 'Shadow again', 38266]]],
+  ['Monday', [['cold', 'Dave\'s cold', 61503], ['range', 'The shooting', 61503], ['walkTwo', 'Another walk', 61503], ['salta', 'Salta House', 74998], ['end', 'The end', 74998]]]
+];
+const CHAPTERS = DAYS.flatMap(d => d[1]); let chap = 0, began = 0;
+/* Stops whatever is happening. The old chapter is waiting on the clock, so once its waits are dropped it never carries on. */
+function halt() {
+  pause(false); waits = []; tweens = []; skip = null; talker = G.talk = null; shake = 0; clearInterval(stepFx); cv.onpointerdown = cv.onpointermove = null;
+  Sound.hush(); Sound.stop(.1); $('#card').classList.remove('on'); $('#album').hidden = true; $('#steps').style.visibility = '';
 }
+async function play(i) {
+  halt();
+  try {
+    for (chap = i; ; chap = (chap + 1) % CHAPTERS.length) {
+      const [name, , walked] = CHAPTERS[chap]; began = now; if (!chap) asked = 0; S.n = walked; paint(); $('#steps').hidden = !walked; $('#next').disabled = name === 'end';
+      document.querySelectorAll('#menu [data-i]').forEach(b => b.dataset.i == chap ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); document.body.dataset.chapter = name; await TRIP[name]();
+    }
+  } catch (e) { document.body.dataset.error = e.stack; throw e; }
+}
+const next = () => { if (chap < CHAPTERS.length - 1) play(chap + 1); }, back = () => play(now - began > 5000 ? chap : Math.max(0, chap - 1));   // Back restarts a chapter, or goes to the one before if it has only just begun
+DAYS.forEach(([day, list]) => { const h = document.createElement('h2'), d = document.createElement('div'); h.textContent = day; list.forEach(c => { const b = document.createElement('button'), i = CHAPTERS.indexOf(c); b.textContent = c[1]; b.dataset.i = i; b.onclick = () => { menu(false); $('#chapters').blur(); play(i); }; d.append(b); }); $('#menu').append(h, d); });
+let held = false;                                 // was it already paused when the menu opened?
+function menu(on) { if (on === !$('#menu').hidden) return; $('#menu').hidden = !on; $('#chapters').setAttribute('aria-expanded', on); $('#chapters').textContent = on ? 'Close' : 'Chapters'; if (on) { held = paused; pause(true); ($('#menu [aria-current]') || $('#menu button')).focus(); } else { pause(held); $('#chapters').focus({ preventScroll: true }); } }
 
 /* ---------- title and controls ---------- */
-const poke = () => { if (paused) pause(false); else if (skip) skip(); };
-$('#stage').addEventListener('click', e => { if (!e.target.closest('button, a, #album') && !cv.onpointerdown) poke(); }); $('#panel').addEventListener('click', e => { if (!e.target.closest('button')) poke(); });
-addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button, a')) { e.preventDefault(); poke(); } if (/^[1-5]$/.test(e.key)) document.querySelectorAll('#acts button')[e.key - 1]?.click(); });
+const poke = () => { if (!$('#menu').hidden) return menu(false); if (paused) pause(false); else if (skip) skip(); };
+$('#stage').addEventListener('click', e => { if (!e.target.closest('button, a, #album, #menu') && !cv.onpointerdown) poke(); }); $('#panel').addEventListener('click', e => { if (!e.target.closest('button')) poke(); });
+addEventListener('keydown', e => { if ($('#title')) return; if (e.key === 'Escape') menu(false); if (!$('#menu').hidden) return; if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') back(); if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button, a')) { e.preventDefault(); poke(); } if (/^[1-5]$/.test(e.key)) document.querySelectorAll('#acts button')[e.key - 1]?.click(); });
 function pause(p) { paused = p; Sound.pause(p); $('#pause').textContent = p ? 'Play' : 'Pause'; $('#pause').setAttribute('aria-pressed', p); }
 $('#how').onclick = () => { if (!$('#title')) pause(true); };      // opens in a new tab, so hold the story
-$('#pause').onclick = () => pause(!paused); let hushd = false; $('#mute').onclick = () => { hushd = !hushd; Sound.mute(hushd); $('#mute').textContent = hushd ? 'Unmute' : 'Mute'; $('#mute').setAttribute('aria-pressed', hushd); };
+$('#next').onclick = next; $('#back').onclick = back; $('#chapters').onclick = () => menu($('#menu').hidden);
+$('#pause').onclick = () => { if (!$('#menu').hidden) { held = false; menu(false); } else pause(!paused); }; let hushd = false; $('#mute').onclick = () => { hushd = !hushd; Sound.mute(hushd); $('#mute').textContent = hushd ? 'Unmute' : 'Mute'; $('#mute').setAttribute('aria-pressed', hushd); };
 G.a = { ...all({ mood: 1 }, { mood: 1 }, { mood: .1 }), cloud: { x: 800, y: 230, mood: 1, look: -.6 } }; requestAnimationFrame(frame); $('#iris').classList.remove('shut'); document.fonts?.load('900 40px "Londrina Solid"');
 const bytes = Sound.load();
-$('#start').onclick = async () => { $('#start').disabled = true; $('#start').textContent = 'Finding the umbrellas'; Sound.init(); await Sound.decode(await bytes); Sound.mute(hushd); $('#title').remove(); $('#panel').hidden = false; Sound.fx('ding'); try { for (;;) await play(); } catch (e) { document.body.dataset.error = e.stack; throw e; } };
+$('#start').onclick = async () => { $('#start').disabled = true; $('#start').textContent = 'Finding the umbrellas'; Sound.init(); await Sound.decode(await bytes); Sound.mute(hushd); $('#title').remove(); $('#panel').hidden = false; Sound.fx('ding'); play(Math.max(0, CHAPTERS.findIndex(c => c[0] === Q.get('from')))); };
